@@ -11,7 +11,7 @@
 ```
 
 [![Skills](https://img.shields.io/badge/skills-88-blue?style=for-the-badge)](./plugins/ghengis-skills/skills/)
-[![Evals](https://img.shields.io/badge/evals-76-green?style=for-the-badge)](./plugins/ghengis-skills/evals/)
+[![Evals](https://img.shields.io/badge/evals-77-green?style=for-the-badge)](./plugins/ghengis-skills/evals/)
 [![Version](https://img.shields.io/badge/version-1.33.0-lightgrey?style=for-the-badge)](#changelog)
 [![Claude Code](https://img.shields.io/badge/Claude_Code-plugin-orange?style=for-the-badge)](https://code.claude.com)
 [![License](https://img.shields.io/badge/license-MIT-purple?style=for-the-badge)](#license)
@@ -510,7 +510,7 @@ All 88, grouped by what they do. Most fire automatically from their trigger desc
 | **pql-validation** | Prompt Quality Layer: 35 anti-pattern checks across task, context, format, scope, reasoning, and agentic categories. | *"check this prompt"*. Wired into `agent-dispatch` (0.5 + autofix) and `skill-port` (0.7). |
 | **blueprint-compilation** | Spots repeated multi-step workflows and compiles them into reusable pipelines (trace recording → pattern detection → progressive compilation). | *"I keep doing the same thing, let's automate it"*. |
 | **constitutional-ai** | 9 safety rules across Safety, Cost, Privacy, Transparency, and Autonomy. Pre/post execution checks block irreversible actions, PII exposure, and scope creep. | Always-on guardrail. |
-| **project-scaffold** | Generates a 4-layer self-documenting project structure: MEMORY.md, CONTEXT.md, per-workspace guidance, an `AGENTS.md` entry file every model reads (CLAUDE.md points to it), and a `.claude/` directory. | *"scaffold this project"*, or `/ghengis-skills:project-scaffold`. |
+| **project-scaffold** | Generates a 4-layer self-documenting project structure: MEMORY.md, CONTEXT.md, per-workspace guidance, an `AGENTS.md` entry file every model reads (CLAUDE.md points to it), a `.claude/` directory, and for projects with code a code map plus live map page (`code-map`) that agents and you share. | *"scaffold this project"*, or `/ghengis-skills:project-scaffold`. |
 
 ### Agent Reliability (4)
 
@@ -527,7 +527,7 @@ All 88, grouped by what they do. Most fire automatically from their trigger desc
 |-------|-------------|-----------|
 | **skill-chain-supervisor** | Runs ghengis-skills as supervised chains over a shared JSON scratchpad: 7 built-in chains, nesting, per-stage `on_error`, and cognition emit + UCB1 retrieval. | *"run feature-build on X"*, *"bug-hunt this"*, *"ship this branch"*. See [Common Workflows](#common-workflows). |
 | **evolving-cognition** | Pattern for agents that learn from measurable outcomes: fitness signals, cognition store schema, Analyzer prompts, UCB1 retrieval, poison mitigations, and audit loops. | *"learn from outcomes"*, *"agents getting smarter over time"*. |
-| **auto-project-sync** | After a major work batch, refreshes code-graph data in MEMORY/CONTEXT/skill memory, appends dated TODO/CHANGELOG/lessons entries, mines cross-project habits, and promotes reusable permissions to global settings. | Auto after big batches, or `/ghengis-skills:sync`. |
+| **auto-project-sync** | After a major work batch, refreshes the code map and its live map page, then code-graph data in MEMORY/CONTEXT/skill memory, appends dated TODO/CHANGELOG/lessons entries, mines cross-project habits, and promotes reusable permissions to global settings. | Auto after big batches, or `/ghengis-skills:sync`. |
 | **goal-tracking** | Detects goals from conversation, keeps a parent-child hierarchy, tracks state transitions, and flags stale goals. | *"what was I working on?"* |
 | **agent-identity** | Builds an evolving model of your preferences and working style through an observe → extract → synthesize loop. | Always observing. *"remember this preference"*. |
 | **skill-memory** | Plain-markdown domain knowledge from past tasks. Searchable with grep, no vector DB, consolidates itself as it grows. | *"remember this for next time"*. |
@@ -586,7 +586,7 @@ Custom versions of seven tools, built around one idea: agents and you share one 
 
 | Skill | What It Does | How to Use |
 |-------|-------------|-----------|
-| **code-map** | One shared code graph (via [graphify](https://pypi.org/project/graphifyy/), Apache-2.0, used as a dependency). Agents query it before reading files, with a freshness check and a token budget. `mapview.py` turns it into a human-sized live map; `trail.py` records what agents looked at and lights it up on the map. Merges several repos into one map. | *"map this repo"*, *"who calls X"*. `python3 scripts/codemap.py install` once per repo. |
+| **code-map** | One shared code graph (via [graphify](https://pypi.org/project/graphifyy/), Apache-2.0, used as a dependency). Agents query it before reading files, with a freshness check and a token budget. `mapview.py` turns it into a human-sized live map; `trail.py` records what agents looked at and lights it up on the map. Merges several repos into one map. `codemap.py refresh` updates graph, sidecar and live map in one step; `project-scaffold` sets it up and `auto-project-sync` keeps it current. | *"map this repo"*, *"who calls X"*. Set up by `project-scaffold`, or `python3 scripts/codemap.py install` once per repo. |
 | **code-tour** | A 5-to-8-stop guided tour of a codebase for a person, built from the code-map graph. `tour_page.py` makes an explorer page (module map coloured by part, step-through stops with real callers and callees) and flags any stop that does not match the code. Inspired by [Understand Anything](https://github.com/Egonex-AI/Understand-Anything) (MIT). | *"walk me through this repo"*, *"onboard me"*. |
 | **arch-diagram** | Diagrams that match the code: every box and arrow has a file:line. `diagram.py` checks those citations against the repo and renders flow, sequence and state diagrams with unconfirmed parts dashed and a click-through evidence table. `sql_erd.py` builds an ERD page straight from SQL schema and migration files. Inspired by [Archify](https://github.com/tt-a1i/archify) (Apache-2.0). | *"help me understand my database"*, *"diagram the upload flow"*. |
 | **visual-explain** | Turns big tables, flows, comparisons and plans into one self-contained HTML page (light/dark, phone-safe) with a small CSS kit and a `check_page.py` linter. Inspired by [Visual Explainer](https://github.com/nicobailon/visual-explainer) (MIT). | *"show me"*, *"make it a page"*, or automatically for 4+ row tables. |
@@ -678,7 +678,7 @@ The plugin ships 7 subagents with isolated context (`plugins/ghengis-skills/agen
 
 ## Evals
 
-53 skills have evaluation cases in `plugins/ghengis-skills/evals/`: scenarios with specific assertions that check whether a skill produces methodology-driven output rather than a generic response. The 12 without evals are mostly installers and infrastructure (`setup`, `install-statusline`, `reload-ghengis`, `using-ghengis-skills`, `tri-model-setup`, `notebooklm-pack-setup`, `agent-monitor`, `time-perception`) plus `auto-project-sync`, `cad`, `evolving-cognition`, and `paper-to-code`.
+77 skills have evaluation cases in `plugins/ghengis-skills/evals/`: scenarios with specific assertions that check whether a skill produces methodology-driven output rather than a generic response. The 11 without evals are mostly installers and infrastructure (`setup`, `install-statusline`, `reload-ghengis`, `using-ghengis-skills`, `tri-model-setup`, `notebooklm-pack-setup`, `agent-monitor`, `time-perception`) plus `cad`, `evolving-cognition`, and `paper-to-code`.
 
 ```
 evals/{skill-name}.eval.md
@@ -715,6 +715,7 @@ Newest first.
 ### v1.33.0 (2026-12-05)
 
 - **Code maps & visual output (7 new skills).** `code-map`, `code-tour`, `arch-diagram`, `visual-explain`, `terse`, `skim` and `diverge`: our own versions shaped around one shared, live map of the code for agents and people, answer-first output, and pages instead of terminal walls. Sources and licenses: graphify (Apache-2.0, a pip dependency, not vendored), Understand Anything (MIT), Archify (Apache-2.0), Visual Explainer (MIT), Caveman (Apache-2.0), ADHD by Udit Akhourii (MIT), and the idea behind attention-span (AGPL-3.0, so `skim` was written from the idea alone). No source text or code was copied; ideas are credited in each SKILL.md. Scripts: `codemap.py` (build, status, budgeted ask, view, portable hook install), `mapview.py` (module map with agent-trail overlay), `trail.py` (PostToolUse trail hook, opt-in per project), `tour_page.py` (code-tour explorer page, stops checked against the graph), `diagram.py` (citation-checked flow, sequence and state diagrams), `sql_erd.py` (ERD from SQL schema and migrations), `check_page.py` (page linter), plus `page.css`. Autoloader routes to all seven. 7 eval files.
+- **Every project gets the map** (`project-scaffold`, `auto-project-sync`, `code-map`). Scaffold Step 8b installs the code map in any project with source code (asking first if graphify isn't installed) and registers it as `code_map`; sync Phase 1a runs `codemap.py refresh` before the mechanical steps, so the graph, the `.jarvis/code-graph.json` sidecar (new `to_sidecar.py`, so MEMORY.md's Project Map and CONTEXT.md's Routing Table fill without JARVIS) and the live map `graphify-out/map.html` stay current. `install` moves graphify's rules into `.claude/docs/code-graph.md`, included from AGENTS.md, so every model reads them, and keeps `.claude/` and `.jarvis/` out of the map. A sidecar written by another tool is left alone. `run.py sync` now reads the `{"version": 1, "memory_files": [...]}` registry shape the skills write, not only a bare list. New `auto-project-sync` eval file; 2 new scaffold cases, 1 new code-map case.
 
 ### v1.32.0 (2026-12-05)
 

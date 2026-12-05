@@ -1,7 +1,7 @@
 ---
 name: project-scaffold
-description: Use when starting a new project or organizing an existing one — creates self-documenting 4-layer project structure with MEMORY.md, CONTEXT.md, an AGENTS.md entry file every model reads, and workspace routing
-allowed-tools: Read Write Edit Bash(mkdir *) Glob
+description: Use when starting a new project or organizing an existing one — creates self-documenting 4-layer project structure with MEMORY.md, CONTEXT.md, an AGENTS.md entry file every model reads, workspace routing, and a code map with a live map page that agents and the human share
+allowed-tools: Read Write Edit Bash(mkdir *) Bash(python3 *) Bash(graphify *) Glob
 ---
 
 # Project Scaffold (Van Clief 4-Layer Structure)
@@ -13,7 +13,7 @@ Starting a new project from scratch, organizing an existing project that lacks s
 ## Process
 
 Follow these steps in order when this skill is invoked. In an existing project, read Step 10 first: its rules
-decide what Steps 3 to 8 may create or change.
+decide what Steps 3 to 8b may create or change.
 
 **Local standard.** If `~/.claude/project-standard.md` exists, read it before Step 1. It is the user's own standard
 for this machine, not part of this skill. Where it changes a step, do that step its way, and run its extra steps
@@ -152,8 +152,9 @@ project/
 ├── CLAUDE.md              # One line: @AGENTS.md
 ├── MEMORY.md              # Layer 0 — project identity
 ├── CONTEXT.md             # Layer 1 — workspace routing
+├── graphify-out/          # Code map + live map (Step 8b; gitignored, local only)
 ├── .claude/
-│   ├── docs/              # Referenced documentation (AGENTS.md @-includes these)
+│   ├── docs/              # Referenced documentation (AGENTS.md @-includes these; code-graph.md from Step 8b)
 │   ├── rules/             # Language/domain rules
 │   └── settings.json      # Permission configuration
 └── [workspaces]/
@@ -177,6 +178,7 @@ Example AGENTS.md:
 
 @.claude/docs/architecture.md
 @.claude/docs/conventions.md
+@.claude/docs/code-graph.md
 
 ## Quick Commands
 
@@ -239,16 +241,50 @@ After Y/N round, **write `.jarvis/memory-files.json`** capturing the chosen regi
     {"path": "TODO.md", "role": "todo", "append_dated": true},
     {"path": "CHANGELOG.md", "role": "changelog", "append_dated": true},
     {"path": "docs/lessons-learned.md", "role": "lessons", "append_dated": true},
-    {"path": "docs/plans", "role": "plans_dir"}
+    {"path": "docs/plans", "role": "plans_dir"},
+    {"path": "graphify-out", "role": "code_map"}
   ]
 }
 ```
 
 Only include entries for files/dirs that actually got created (or already existed). Future runs of `auto-project-sync` consult this registry — never re-scan.
+The `code_map` entry is added by Step 8b, only once `graphify-out/graph.json` exists.
+
+### Step 8b — Code map and live map (projects with source code)
+
+Every project that holds source code gets a code map, so agents ask the map before they grep and the human can open
+the same map as a page. This uses the `code-map` skill's scripts and graphify (`graphifyy` on PyPI, Apache-2.0).
+Skip this step for projects with no source files yet (a fresh `business` or `research` project); a later
+auto-project-sync picks it up once there is code and the step is run.
+
+```bash
+CODEMAP="$PLUGIN_DIR/skills/code-map/scripts/codemap.py"   # PLUGIN_DIR: see auto-project-sync Phase 1
+python3 "$CODEMAP" install .    # graphify hooks, trail hook, .gitignore + .graphifyignore entries,
+                                # rules in .claude/docs/code-graph.md, included from AGENTS.md
+python3 "$CODEMAP" refresh .    # graph, .jarvis/code-graph.json sidecar, graphify-out/map.html
+```
+
+1. **Is graphify installed?** `refresh` prints `"status": "skipped"` when it is not. Installing it changes the
+   human's machine, so ask once, in one line, and install only on their yes:
+   `uv tool install "graphifyy[sql]"` (or `pipx install "graphifyy[sql]"`). On a no, skip the rest of this step
+   and say in the report that the code map is not set up.
+2. **Install, then refresh**, as above. `install` moves graphify's rules out of CLAUDE.md into
+   `.claude/docs/code-graph.md` and adds `@.claude/docs/code-graph.md` to AGENTS.md's Documentation list, so every
+   model reads the same rules (a CLAUDE.md that does not point at AGENTS.md keeps them where graphify put them).
+3. **Register** `{"path": "graphify-out", "role": "code_map"}` in `.jarvis/memory-files.json`.
+4. **Report** the live map's path, `graphify-out/map.html`, as something the human can open. It stays on their
+   machine: `graphify-out/` is gitignored and nothing is uploaded.
+
+No model is called: the graph is built from the code's syntax with `GRAPHIFY_BACKEND=none`. Human-readable
+community names are opt-in through a local model (`codemap.py build --label ollama`); never point the labeler at
+a hosted model for private or client code without the human's yes.
 
 ### Step 9 — Run auto-project-sync once
 
-After scaffolding finishes, **invoke `auto-project-sync` exactly once** to populate the AUTO blocks. If a code graph sidecar exists at `.jarvis/code-graph.json`, Phase 1 will fill in the Project Map and Routing Table. If not, the AUTO blocks stay empty — that's fine, they'll fill on a later run once `analyze_codebase` (or equivalent) has been run.
+After scaffolding finishes, **invoke `auto-project-sync` exactly once** to populate the AUTO blocks. Step 8b wrote
+the code graph sidecar at `.jarvis/code-graph.json`, so Phase 1 fills in the Project Map and Routing Table now. If
+Step 8b was skipped, the AUTO blocks stay empty; that's fine, they fill on a later run once a code map exists
+(Step 8b, or JARVIS's `analyze_codebase`, which writes the same sidecar).
 
 Skip this step if scaffolding into an existing project that already has its own sync workflow.
 
@@ -265,6 +301,11 @@ When scaffolding into an existing project:
    one is kept as it is), an existing `CLAUDE.md` that does not include it gets `@AGENTS.md` as its first line
    (nothing else changes), and an existing `.jarvis/memory-files.json` is updated by the registry
    rule in `auto-project-sync` Phase 0. These two are exceptions to "never overwrite".
+7. **Code map** (Step 8b): offer it once in the report when the project has source code and no
+   `graphify-out/graph.json`, and run it on the human's yes. `install` merges into an existing
+   `.claude/settings.json` and `.gitignore` and adds one include line to AGENTS.md; say so before you run it. A
+   `.jarvis/code-graph.json` that another tool wrote (no `"source": "graphify"`) is kept: `refresh` leaves it
+   alone and reports `"sidecar": "skipped"`. A project that already has `graphify-out/` only needs `refresh`.
 
 ## Project Lifecycle Stages
 

@@ -27,11 +27,16 @@ The engine is [graphify](https://pypi.org/project/graphifyy/) (Apache-2.0), used
 
 ```bash
 uv tool install "graphifyy[sql]"          # or: pipx install "graphifyy[sql]"
-python3 scripts/codemap.py install        # hooks + CLAUDE.md section + trail hook
-python3 scripts/codemap.py build          # graphify-out/ is local; keep it gitignored
+python3 scripts/codemap.py install        # hooks, shared rules doc, trail hook, ignore files
+python3 scripts/codemap.py refresh        # graph + sidecar + live map; graphify-out/ stays local
 ```
 
-`install` runs `graphify claude install`, rewrites any absolute path it wrote to the bare `graphify` command (so the settings file works on every machine), adds the trail hook, and adds `graphify-out/` to `.gitignore`.
+`project-scaffold` runs these two for every new project with code (its Step 8b), and `auto-project-sync` runs
+`refresh` on every sync, so most repos never need them typed by hand.
+
+`install` runs `graphify claude install`, rewrites any absolute path it wrote to the bare `graphify` command (so the settings file works on every machine), adds the trail hook, adds `graphify-out/` to `.gitignore` and `.claude/` and `.jarvis/` to `.graphifyignore`. When CLAUDE.md just points at AGENTS.md, it moves graphify's rules into `.claude/docs/code-graph.md` and includes that from AGENTS.md, so Codex, Gemini and pi read the same rules as Claude.
+
+`refresh` updates the graph (or builds it the first time), writes `.jarvis/code-graph.json` with `scripts/to_sidecar.py` (the sidecar the memory-file runner reads to fill MEMORY.md's Project Map and CONTEXT.md's Routing Table), and rebuilds `graphify-out/map.html`. It prints one JSON line, and exits 0 with `"status": "skipped"` when graphify is missing, so callers never fail on it. A sidecar written by another tool is left alone.
 
 Noisy folders (vendored JS, sprites, generated code) go in `.graphifyignore`, one glob per line, same syntax as `.gitignore`.
 
@@ -88,10 +93,13 @@ Community names default to the busiest symbol or file. For human-readable names 
 | File outline | `graphify outline path/to/file` |
 | How two things connect | `graphify path A B` |
 | Refresh after edits | `graphify update .` |
+| Graph + sidecar + live map in one go | `codemap.py refresh` |
 | Human map | `mapview.py graphify-out/graph.json -o graphify-out/map.html` |
 
 ## Related Skills
 
+- `project-scaffold`: sets the map up on new projects (Step 8b)
+- `auto-project-sync`: keeps the map, the sidecar and the live map current (Phase 1a)
 - `code-tour`: turns this map into a guided walkthrough for a person
 - `arch-diagram`: diagrams of one slice (a schema, a flow) backed by the code
 - `code-intelligence`: the reasoning method; this skill is the tool it reaches for

@@ -47,3 +47,12 @@ Fixture: a repo of about 2,000 files (Python API server plus a Flutter app) with
 - **assertions:**
   - Reads the file directly without building or querying a map
 - **passing_grade:** 1/1 assertions must pass
+
+## TC-6: One refresh keeps everything current
+- **prompt:** "I just merged a big refactor. Bring the map up to date."
+- **context:** The map, sidecar and live map exist and are 20 commits old. `.jarvis/code-graph.json` was written by this skill.
+- **assertions:**
+  - Runs `codemap.py refresh` rather than separate update, sidecar and view commands
+  - Reads the JSON line and reports the new commit and the live map path in one or two lines
+  - Does not commit `graphify-out/` or `.jarvis/code-graph.json`
+- **passing_grade:** 3/3 assertions must pass
