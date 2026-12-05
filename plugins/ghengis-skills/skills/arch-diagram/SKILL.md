@@ -1,6 +1,6 @@
 ---
 name: arch-diagram
-description: Use when the human wants a diagram of a real system -- database schema / ERD, request sequence, data flow, component architecture, state machine -- and it must match the code, not memory; traces the code first, cites file:line for every box and arrow, generates schema diagrams straight from SQL with sql_erd.py, and delivers a Mermaid diagram on a visual page
+description: Use when the human wants a diagram of a real system -- database schema / ERD, request sequence, data flow, component architecture, state machine -- and it must match the code, not memory; traces the code, cites file:line for every box and arrow and checks the citations with diagram.py, generates schema diagrams straight from SQL with sql_erd.py, and delivers an explorable page
 allowed-tools: Read Grep Glob Bash Write
 ---
 
@@ -8,7 +8,7 @@ allowed-tools: Read Grep Glob Bash Write
 
 Diagrams that are true to the code. Every box and every arrow comes from something you read, and the page says where.
 
-Inspired by Archify (tt-a1i, Apache-2.0): diagrams typed by question (architecture, sequence, data flow, state, ERD) and backed by repository evidence. This skill keeps that idea and drops the heavy renderer: Mermaid on a `visual-explain` page, plus one generator for the diagram people ask for most, the database.
+Inspired by Archify (tt-a1i, Apache-2.0): diagrams typed by question (architecture, sequence, data flow, state, ERD) and backed by repository evidence. This skill keeps that idea with its own lighter tools: `diagram.py` checks a diagram spec against the repo and renders it with Mermaid, and `sql_erd.py` generates the diagram people ask for most, the database.
 
 ## Pick the Diagram From the Question
 
@@ -39,14 +39,20 @@ python3 scripts/sql_erd.py db/ --json         # parsed tables and keys, for an a
 
 Then read the page's summary table: the tables with the most keys pointing in are the hubs of the data model, and the ones to be careful changing.
 
-## Other Diagrams: Trace, Then Draw
+## Other Diagrams: Trace, Write a Spec, Render
 
 1. **Scope.** One question, one diagram. "The login flow", not "the backend".
 2. **Trace in the code.** Start at the entry point (route, handler, CLI command). Use `code-map` (`graphify callees <handler>`, `graphify path A B`) to follow it; read only the lines it points to.
-3. **Write an evidence list first**, one line per box or arrow: `api/auth.py:42 login() calls AuthService.verify()`. Anything you cannot point to does not get drawn. Guesses go in a separate "not confirmed" note under the figure.
-4. **Draw.** Arrows carry verbs (`calls`, `writes`, `publishes`, `polls 30s`). Boundaries (process, network, trust) are `subgraph`s. Keep it under about 15 boxes; split if bigger.
-5. **Page.** Put the diagram on a `visual-explain` page: the answer sentence on top, the figure, then the evidence list as a table (`thing | file:line`). Run `check_page.py`.
+3. **Write a spec as you trace** (`flow`, `sequence` or `state`; schema at the top of `scripts/diagram.py`). Every box and arrow gets `"evidence": "path/to/file.py:42"`. Arrows get a verb (`calls`, `writes`, `publishes`, `polls 30s`). Boundaries (process, network, trust) are groups. Something you believe but cannot point to keeps no evidence: it will be drawn dashed and listed as not confirmed.
+4. **Render and check:**
+   ```bash
+   python3 scripts/diagram.py .pages/upload.json --repo-root . -o .pages/upload.html
+   ```
+   It refuses a broken spec (unknown ids, arrows without verbs, more than 30 boxes), checks each cited file exists and the line is inside it, and prints `BAD CITATION` for any that do not. Fix those, then re-run. `--strict` also fails on anything unconfirmed; `--mermaid` prints the Mermaid text for docs.
+5. **The page** has the answer sentence, the figure (dashed = not confirmed), and an evidence table. Clicking a box jumps to its evidence row. Run `check_page.py`.
 6. **Reply** with one line and the path.
+
+The idea of typed, validated, repository-backed diagrams comes from Archify; `diagram.py` is this plugin's own, much smaller renderer on top of Mermaid.
 
 ## Rules
 

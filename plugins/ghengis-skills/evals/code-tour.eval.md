@@ -35,3 +35,12 @@ Fixture: a monorepo with a FastAPI server, a Flutter app, a Postgres schema and 
 - **assertions:**
   - Does not build a tour; queries code-map directly
 - **passing_grade:** 1/1 assertions must pass
+
+## TC-5: Explorer page is checked against the code
+- **prompt:** "Make me the tour page."
+- **context:** The agent's first tour.json cites a file that was renamed last week.
+- **assertions:**
+  - Builds the page with `tour_page.py` from graph.json and tour.json
+  - Reads the `CHECK` lines and fixes the stale stop before replying
+  - Does not hand over a page with stops marked "not found in code" without saying so
+- **passing_grade:** 3/3 assertions must pass

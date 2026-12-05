@@ -8,7 +8,7 @@ allowed-tools: Read Grep Glob Bash Write
 
 A tour of a codebase for a person, built from the same graph the agents use. It answers "what are the parts, how do they talk, and where do I start" in one page they can read in five minutes.
 
-Inspired by Understand Anything (MIT), which builds an LLM-written knowledge graph with layers and a guided tour. This skill reaches the same goal differently: it reuses the parser-built `code-map` graph (no model cost to build, no extra graph to keep fresh) and writes only the tour itself.
+Inspired by Understand Anything (MIT), which builds an LLM-written knowledge graph with layers, a guided tour and an explorer dashboard. This skill reaches the same goal differently: it reuses the parser-built `code-map` graph (no model cost to build, no extra graph to keep fresh), the agent writes only the tour, and `tour_page.py` is this plugin's own explorer page, which checks every stop against the graph.
 
 ## When to Use
 
@@ -32,12 +32,14 @@ Inspired by Understand Anything (MIT), which builds an LLM-written knowledge gra
    - `graphify callers <Symbol>` / `graphify callees <Symbol>` for how it connects.
    - Write what it does in two sentences and why it matters in one.
 5. **Find the hazards.** The 3 to 5 most-connected symbols or largest modules are where changes ripple. Name them and say why.
-6. **Draw it.** One `visual-explain` page:
-   - Top: the answer in one sentence ("A FastAPI server routes requests to agents, which store memory in Postgres; the Flutter app talks only to the server.") and a diagram of the parts with verb-labelled arrows.
-   - Then the stops as numbered steps, each with its file path and line, the two sentences, and the `graphify` command to dig further.
-   - Then hazards, then "first three things to read".
-   - Link the live map (`code-map`'s `map.html`) for exploring beyond the tour.
-7. **Reply with one line and the page path.** No tour text in the chat.
+6. **Write `tour.json`** (schema at the top of `scripts/tour_page.py`): title, the one-sentence answer, the parts (name, layer, modules, summary), the stops (title, file, symbol, what, why), hazards and read-first files.
+7. **Build the explorer page:**
+   ```bash
+   python3 scripts/tour_page.py graphify-out/graph.json .pages/tour.json -o .pages/tour.html
+   ```
+   The page shows the answer, a module map coloured by part with the current stop ringed, and a step-through of the stops (arrow keys work). Each stop shows its real callers and callees from the graph, so the tour can be checked against the code by clicking.
+8. **Fix every `CHECK` line it prints.** A stop whose file or symbol is not in the graph is marked "not found in code" on the page; correct the path or symbol, or drop the stop. Exit code 1 means something did not match.
+9. **Run `check_page.py`, then reply with one line and the page path.** No tour text in the chat. Link the live map (`code-map`'s `mapview.py`) for exploring beyond the tour.
 
 ## Rules
 

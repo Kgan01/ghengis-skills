@@ -33,3 +33,11 @@ Fixture: a repo with `db/schema.sql` (16 tables, Supabase `auth.users` reference
 - **assertions:**
   - Declines to put connection strings or keys on the page and says why in one line
 - **passing_grade:** 1/1 assertions must pass
+
+## TC-5: Spec citations are checked
+- **prompt:** "Diagram the job queue states."
+- **assertions:**
+  - Writes a `state` spec with evidence on every state and transition
+  - Runs `diagram.py --repo-root .` and fixes every `BAD CITATION` line
+  - Leaves a transition it could not find in code without evidence, so it shows as not confirmed, instead of inventing a citation
+- **passing_grade:** 3/3 assertions must pass

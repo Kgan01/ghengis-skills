@@ -53,5 +53,6 @@ Write in plain, complete sentences, then resume terse:
 ## Pairs Well With
 
 - `visual-explain`: when the answer is a table, a diagram or more than a screen, terse says one line and links the page.
+- `skim`: when the reader wants structure they can scan rather than the fewest words.
 - `asd-ste100` and its `ste_lint.py`: to check a written doc for long sentences and passive voice.
 - `output-formatting`: for structured outputs that have their own format.
