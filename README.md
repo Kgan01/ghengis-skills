@@ -10,9 +10,9 @@
                      S K I L L S
 ```
 
-[![Skills](https://img.shields.io/badge/skills-64-blue?style=for-the-badge)](./plugins/ghengis-skills/skills/)
-[![Evals](https://img.shields.io/badge/evals-52-green?style=for-the-badge)](./plugins/ghengis-skills/evals/)
-[![Version](https://img.shields.io/badge/version-1.31.0-lightgrey?style=for-the-badge)](#changelog)
+[![Skills](https://img.shields.io/badge/skills-87-blue?style=for-the-badge)](./plugins/ghengis-skills/skills/)
+[![Evals](https://img.shields.io/badge/evals-75-green?style=for-the-badge)](./plugins/ghengis-skills/evals/)
+[![Version](https://img.shields.io/badge/version-1.33.0-lightgrey?style=for-the-badge)](#changelog)
 [![Claude Code](https://img.shields.io/badge/Claude_Code-plugin-orange?style=for-the-badge)](https://code.claude.com)
 [![License](https://img.shields.io/badge/license-MIT-purple?style=for-the-badge)](#license)
 
@@ -480,7 +480,7 @@ Sample `cognition.jsonl` entry:
 
 ## Skills
 
-All 64, grouped by what they do. Most fire automatically from their trigger descriptions. The rest you run explicitly as `/ghengis-skills:<name>`.
+All 87, grouped by what they do. Most fire automatically from their trigger descriptions. The rest you run explicitly as `/ghengis-skills:<name>`.
 
 ### Tri-Model Harness (2)
 
@@ -579,6 +579,19 @@ All 64, grouped by what they do. Most fire automatically from their trigger desc
 | **security-testing** | OWASP Top 10, CVSS scoring, recon methodology, secure coding patterns, hardening checklists, for defensive and authorized testing. | *"security review of this"*, *"OWASP audit"*. |
 | **code-intelligence** | 6-layer architectural classification, AST analysis, import graphs, circular dependency detection, structural search. | *"map the architecture"*, *"trace dependencies"*. |
 | **treefile-organizer** | Reorganizes a project tree based on its real import graph. Analyzer + planner scripts produce a plan that is adversarially validated before any move. Python + TypeScript. | *"reorganize this project"*. Refuses on a dirty git tree and never moves files without an explicit "yes proceed". |
+
+### Code Maps & Visual Output (6)
+
+Custom versions of six tools, built around one idea: agents and you share one live map of the code, answers come short and answer-first, and anything bigger than a screen becomes a page instead of a terminal wall.
+
+| Skill | What It Does | How to Use |
+|-------|-------------|-----------|
+| **code-map** | One shared code graph (via [graphify](https://pypi.org/project/graphifyy/), Apache-2.0, used as a dependency). Agents query it before reading files, with a freshness check and a token budget. `mapview.py` turns it into a human-sized live map; `trail.py` records what agents looked at and lights it up on the map. Merges several repos into one map. | *"map this repo"*, *"who calls X"*. `python3 scripts/codemap.py install` once per repo. |
+| **code-tour** | A 5-to-8-stop guided tour of a codebase for a person, built from the code-map graph, delivered as one page. Inspired by [Understand Anything](https://github.com/Egonex-AI/Understand-Anything) (MIT). | *"walk me through this repo"*, *"onboard me"*. |
+| **arch-diagram** | Diagrams that match the code: every box and arrow has a file:line. `sql_erd.py` builds an ERD page straight from SQL schema and migration files. Inspired by [Archify](https://github.com/tt-a1i/archify) (Apache-2.0). | *"help me understand my database"*, *"diagram the upload flow"*. |
+| **visual-explain** | Turns big tables, flows, comparisons and plans into one self-contained HTML page (light/dark, phone-safe) with a small CSS kit and a `check_page.py` linter. Inspired by [Visual Explainer](https://github.com/nicobailon/visual-explainer) (MIT). | *"show me"*, *"make it a page"*, or automatically for 4+ row tables. |
+| **terse** | Answer-first voice that keeps every fact and drops ceremony; breaks to full sentences for warnings and irreversible steps. Inspired by [Caveman](https://github.com/JuliusBrussee/caveman) (Apache-2.0). | *"be brief"*, *"terse"*. Off with *"normal mode"*. |
+| **diverge** | Isolated parallel idea branches under different frames, then scoring, trap flags and two deepened picks. Gated so it only runs when the question is open and costly. Adapted from [ADHD](https://github.com/UditAkhourii/adhd) (MIT, Udit Akhourii). | *"diverge on this"*, or costly design and naming questions. |
 
 ### Operations (3)
 
@@ -697,6 +710,10 @@ MIT
 ## Changelog
 
 Newest first.
+
+### v1.33.0 (2026-12-05)
+
+- **Code maps & visual output (6 new skills).** `code-map`, `code-tour`, `arch-diagram`, `visual-explain`, `terse` and `diverge`: our own versions shaped around one shared, live map of the code for agents and people, answer-first output, and pages instead of terminal walls. Sources and licenses: graphify (Apache-2.0, a pip dependency, not vendored), Understand Anything (MIT), Archify (Apache-2.0), Visual Explainer (MIT), Caveman (Apache-2.0) and ADHD by Udit Akhourii (MIT). No source text or code was copied; ideas are credited in each SKILL.md. Scripts: `codemap.py` (build, status, budgeted ask, view, portable hook install), `mapview.py` (module map with agent-trail overlay), `trail.py` (PostToolUse trail hook, opt-in per project), `sql_erd.py` (ERD from SQL schema and migrations), `check_page.py` (page linter), plus `page.css`. Autoloader routes to all six. 6 eval files.
 
 ### v1.32.0 (2026-12-05)
 
