@@ -1,6 +1,6 @@
 ---
 name: auto-project-sync
-description: Use after completing a major work batch (plan execution, feature build, multi-task subagent run) to refresh code-graph-derived data in MEMORY.md/CONTEXT.md/SKILL_MEMORY, append dated narrative entries to TODO/CHANGELOG/lessons-learned, mine cross-project structural habits, and ratchet reusable permissions to global settings. Keeps project DNS in sync with reality.
+description: Use after completing a major work batch (plan execution, feature build, multi-task subagent run) to refresh the code map and its live map page, refresh code-graph-derived data in MEMORY.md/CONTEXT.md/SKILL_MEMORY, append dated narrative entries to TODO/CHANGELOG/lessons-learned, mine cross-project structural habits, and ratchet reusable permissions to global settings. Keeps project DNS in sync with reality.
 allowed-tools: Read Write Edit Glob Grep Bash
 ---
 
@@ -50,6 +50,13 @@ If `.jarvis/memory-files.json` doesn't exist, create it by scanning the project.
 | `**/CHANGELOG*.md` | `changelog` | true |
 | `docs/plans/` (directory) | `plans_dir` | n/a |
 
+**If `graphify-out/graph.json` is present** (a code map from `project-scaffold` Step 8b or the `code-map` skill),
+register it:
+```json
+{"path": "graphify-out", "role": "code_map"}
+```
+This tells Phase 1 to refresh the map, the sidecar and the live map page before anything reads them.
+
 **If `.jarvis/code-graph.json` is present**, also register a synthetic entry:
 ```json
 {"path": "<skill_memory_root>", "role": "skill_memory_feed", "agent": "engineer"}
@@ -76,21 +83,47 @@ Once written, future runs skip discovery and just read this file.
 
 **Registry upkeep (every run, also when the registry already exists):** if `AGENTS.md` exists and `CLAUDE.md` is
 missing or includes `@AGENTS.md`, register `AGENTS.md` with role `instructions` in place of `CLAUDE.md` (Claude
-reads CLAUDE.md, which points to AGENTS.md). Register nothing that
-does not exist.
+reads CLAUDE.md, which points to AGENTS.md). If `graphify-out/graph.json` exists and no entry has role `code_map`,
+add `{"path": "graphify-out", "role": "code_map"}`; if a `code_map` entry's folder is gone, drop it. Register
+nothing that does not exist.
 
 ## Phase 1 — Mechanical (deterministic, every run)
 
-Run only if `.jarvis/code-graph.json` exists. If absent: **skip silently with one-line notice** (`"No code graph present — skipping mechanical refresh"`) and proceed to Phase 2. This skill does NOT require JARVIS to be installed.
-
-Find the plugin runner once:
+Find the plugin scripts once:
 ```bash
-PLUGIN_DIR="$(dirname "$(dirname "$(readlink -f .)")")/plugins/ghengis-skills"
+PLUGIN_DIR="${CLAUDE_PLUGIN_ROOT:-$(dirname "$(dirname "$(readlink -f .)")")/plugins/ghengis-skills}"
 # Or use the absolute path of this skill's parent — see Hook Integration below.
 RUNNER="$PLUGIN_DIR/scripts/code_graph/run.py"
+CODEMAP="$PLUGIN_DIR/skills/code-map/scripts/codemap.py"
 ```
 
-Then iterate `memory_files`:
+### Phase 1a — Refresh the code map (role `code_map`)
+
+If the registry has an entry with role `code_map`, bring the map up to date first, so everything after it reads the
+current code:
+
+```bash
+python3 "$CODEMAP" refresh "$PROJECT_ROOT"
+```
+
+It updates `graphify-out/graph.json` (`graphify update .`: syntax only, no model, no upload), rewrites the
+`.jarvis/code-graph.json` sidecar from it, and rebuilds the live map page `graphify-out/map.html`, then prints one
+JSON line:
+
+| `status` | Meaning | What to do |
+|---|---|---|
+| `ok` | Map, sidecar and live map are current (`nodes`, `built_at_commit`) | Roll into the summary |
+| `skipped`, `reason: graphify not installed` | Nothing changed | One-line notice: `"graphify not installed — code map not refreshed"`. Don't install it from here; that's the human's call (`project-scaffold` Step 8b asks) |
+| `error` with `step` | That step failed; earlier steps stand | Mention it in the summary and go on with the sidecar that exists |
+
+`"sidecar": "skipped"` means another tool (for example JARVIS's `analyze_codebase`) owns `.jarvis/code-graph.json`;
+leave it, it still feeds Phase 1b.
+
+### Phase 1b — Derived data from the sidecar
+
+Run only if `.jarvis/code-graph.json` exists. If absent: **skip silently with one-line notice** (`"No code graph present — skipping mechanical refresh"`) and proceed to Phase 2. This skill does NOT require JARVIS to be installed: the code map from Phase 1a writes the same sidecar.
+
+Iterate `memory_files`:
 
 ```bash
 # For each entry with role == "project_dns":
@@ -303,11 +336,12 @@ date -u +"%Y-%m-%dT%H:%M:%SZ" > .claude/last_sync
 ```
 
 Output a 4-6 line summary:
-> "Synced. MEMORY.md project-map refreshed (8 nodes added). CONTEXT.md routing table: 6 communities. TODO.md: 3 items closed, 2 added. lessons-learned.md: 1 new entry. SkillMemory engineer: 4 new HACK/FIXME bullets. Promoted 2 permissions to global."
+> "Synced. Code map current at a1b2c3d4; live map: graphify-out/map.html. MEMORY.md project-map refreshed (8 nodes added). CONTEXT.md routing table: 6 communities. TODO.md: 3 items closed, 2 added. lessons-learned.md: 1 new entry. SkillMemory engineer: 4 new HACK/FIXME bullets. Promoted 2 permissions to global."
 
 ## Degraded-mode behavior
 
-If `.jarvis/code-graph.json` is missing, Phase 1 prints `"No code graph present — skipping mechanical refresh"` once, then Phase 2 still runs (narrative appends never require a graph). The skill is useful even without any code-graph tooling installed.
+If graphify is not installed, Phase 1a prints `"graphify not installed — code map not refreshed"` and the existing
+map and sidecar, if any, stay as they are. If `.jarvis/code-graph.json` is missing, Phase 1b prints `"No code graph present — skipping mechanical refresh"` once, then Phase 2 still runs (narrative appends never require a graph). The skill is useful even without any code-graph tooling installed.
 
 ## Anti-Patterns
 
@@ -315,6 +349,8 @@ If `.jarvis/code-graph.json` is missing, Phase 1 prints `"No code graph present 
 |---|---|
 | Rewrite MEMORY.md from scratch | Loses user customizations and history |
 | Overwrite the AUTO block by hand | Phase 1 owns it — your changes go above it |
+| Install graphify during a sync | It changes the human's machine; Phase 1a only reports that it's missing |
+| Commit `graphify-out/` or the live map | Local only; it maps private code |
 | Delete completed TODO items | Strike-through preserves the audit trail |
 | Replace lessons-learned content | Always append new dated sections |
 | Run sync mid-task | Sync is terminal |
@@ -354,7 +390,8 @@ User can always run `/sync` to force a sync regardless of triggers or threshold.
 
 This skill complements (does not replace):
 - `superpowers:finishing-a-development-branch` — handles git/PR workflow at branch completion
-- `ghengis-skills:project-scaffold` — initial project structure + first-time `.jarvis/memory-files.json` (one-time)
+- `ghengis-skills:project-scaffold` — initial project structure + first-time `.jarvis/memory-files.json` (one-time); its Step 8b sets up the code map this skill keeps current
+- `ghengis-skills:code-map` — rules for using the map, budgeted questions, and `codemap.py refresh`, which Phase 1a runs
 - `ghengis-skills:agent-identity` — reads `~/.claude/agent_identity/code_patterns.json` written by Phase 3
 
 Run this AFTER `finishing-a-development-branch` if both apply.

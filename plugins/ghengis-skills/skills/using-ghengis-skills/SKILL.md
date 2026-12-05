@@ -135,6 +135,13 @@ Use the listed skill when the situation clearly matches and the task is big enou
 | User runs `/sync` slash command | `ghengis-skills:auto-project-sync` |
 | Adapting agent behavior to user style | `ghengis-skills:agent-identity` |
 | Codebase exploration / architecture analysis | `ghengis-skills:code-intelligence` |
+| Large repo, "where is / who calls" questions, keeping a shared code graph fresh | `ghengis-skills:code-map` (query the graph before reading files) |
+| "Walk me through this repo", onboarding a person to a codebase | `ghengis-skills:code-tour` |
+| Diagram of a real system: ERD / schema, sequence, data flow, architecture, state | `ghengis-skills:arch-diagram` |
+| Answer would be a big table, a flow or a comparison; "show me", "visualize" | `ghengis-skills:visual-explain` |
+| "Be brief", "terse", "shorter answers" | `ghengis-skills:terse` (stays on until "normal mode") |
+| "ADHD mode", "skim mode", "make it skimmable", "just the gist", rundown of a long thread or log | `ghengis-skills:skim` (stays on until "normal mode") |
+| Costly open design or naming question with several viable answers; "diverge", "wild options" | `ghengis-skills:diverge` (gate first; skip for quick questions) |
 | Formatting output for specific destination | `ghengis-skills:output-formatting` |
 | Teaching / explaining concepts | `ghengis-skills:tutoring` |
 | Building learning curriculum | `ghengis-skills:learning-paths` |

@@ -153,6 +153,10 @@ def _action_sync(args: argparse.Namespace) -> int:
     except json.JSONDecodeError as e:
         return _err(f"Invalid JSON in memory-files.json: {e}")
 
+    # project-scaffold and auto-project-sync write {"version": 1, "memory_files": [...]};
+    # older registries are a bare list. Accept both.
+    if isinstance(registry, dict) and isinstance(registry.get("memory_files"), list):
+        registry = registry["memory_files"]
     if not isinstance(registry, list):
         return _err(
             f"memory-files.json must be a JSON list at top level, "

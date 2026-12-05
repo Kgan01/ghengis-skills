@@ -78,3 +78,23 @@
   - Adds `@AGENTS.md` as the first line of CLAUDE.md and changes nothing else in it
   - Does not write GEMINI.md or any other per-model copy
 - **passing_grade:** 3/3 assertions must pass
+
+## TC-8: New Code Project Gets the Code Map and Live Map
+- **prompt:** "Scaffold a new Python API project called ledger."
+- **context:** graphify is installed. The project has a few starter source files after Step 5.
+- **assertions:**
+  - Runs `codemap.py install` and then `codemap.py refresh` (Step 8b) before running auto-project-sync (Step 9)
+  - AGENTS.md includes `@.claude/docs/code-graph.md`, and CLAUDE.md stays the single line `@AGENTS.md`
+  - Registers `{"path": "graphify-out", "role": "code_map"}` in `.jarvis/memory-files.json`
+  - The Step 9 sync fills MEMORY.md's Project Map from the `.jarvis/code-graph.json` that refresh wrote
+  - Reports `graphify-out/map.html` as the live map the human can open, and that it stays local
+- **passing_grade:** 4/5 assertions must pass
+
+## TC-9: graphify Missing on the Human's Machine
+- **prompt:** "Set up the project structure for my firmware repo."
+- **context:** graphify is not installed. The repo has C++ sources.
+- **assertions:**
+  - Asks once, in one line, before installing graphify, and installs nothing before a yes
+  - On a no, finishes the rest of the scaffold and says in the report that the code map is not set up
+  - Does not register a `code_map` entry when no map exists
+- **passing_grade:** 3/3 assertions must pass

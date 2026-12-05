@@ -155,6 +155,22 @@ def test_sync_registry_not_a_list_returns_error(tmp_path: Path):
     assert payload["status"] == "error"
 
 
+def test_sync_accepts_versioned_registry_shape(tmp_path: Path):
+    """The shape the skills document, {"version": 1, "memory_files": [...]}, works like a bare list."""
+    _write_graph(tmp_path, _sample_graph())
+    (tmp_path / "MEMORY.md").write_text("# P\n", encoding="utf-8")
+    jarvis = tmp_path / ".jarvis"
+    (jarvis / "memory-files.json").write_text(json.dumps({"version": 1, "memory_files": [
+        {"path": "MEMORY.md", "role": "project_dns", "auto_block": True},
+        {"path": "graphify-out", "role": "code_map"},
+    ]}), encoding="utf-8")
+    code, payload = _run_sync(tmp_path)
+    assert code == 0
+    roles = {d["role"]: d for d in payload["details"]}
+    assert roles["project_dns"]["wrote_changes"] is True
+    assert roles["code_map"]["wrote_changes"] is False
+
+
 def test_sync_continues_batch_when_one_file_has_malformed_markers(tmp_path: Path):
     """A corrupted MEMORY.md in a 2-entry batch should be reported as an error
     in details[], but the routing entry must still get processed.
