@@ -510,7 +510,7 @@ All 64, grouped by what they do. Most fire automatically from their trigger desc
 | **pql-validation** | Prompt Quality Layer: 35 anti-pattern checks across task, context, format, scope, reasoning, and agentic categories. | *"check this prompt"*. Wired into `agent-dispatch` (0.5 + autofix) and `skill-port` (0.7). |
 | **blueprint-compilation** | Spots repeated multi-step workflows and compiles them into reusable pipelines (trace recording → pattern detection → progressive compilation). | *"I keep doing the same thing, let's automate it"*. |
 | **constitutional-ai** | 9 safety rules across Safety, Cost, Privacy, Transparency, and Autonomy. Pre/post execution checks block irreversible actions, PII exposure, and scope creep. | Always-on guardrail. |
-| **project-scaffold** | Generates a 4-layer self-documenting project structure: MEMORY.md, CONTEXT.md, per-workspace guidance, and a modular `.claude/` directory. | *"scaffold this project"*, or `/ghengis-skills:project-scaffold`. |
+| **project-scaffold** | Generates a 4-layer self-documenting project structure: MEMORY.md, CONTEXT.md, per-workspace guidance, an `AGENTS.md` entry file every model reads (CLAUDE.md points to it), and a `.claude/` directory. | *"scaffold this project"*, or `/ghengis-skills:project-scaffold`. |
 
 ### Agent Reliability (4)
 
@@ -697,6 +697,11 @@ MIT
 ## Changelog
 
 Newest first.
+
+### v1.32.0 (2026-12-05)
+
+- **`AGENTS.md` is the entry file** (`project-scaffold`, `auto-project-sync`). Claude (through a one-line `CLAUDE.md`: `@AGENTS.md`), Codex, Gemini/agy and pi read the same file; no per-model copies such as `GEMINI.md`. A retrofit keeps an existing AGENTS.md and adds `@AGENTS.md` as the first line of an existing CLAUDE.md, changing nothing else in it. The sync registry points `instructions` at AGENTS.md whenever it exists. 2 new eval cases.
+- **Local standard.** Both skills read `~/.claude/project-standard.md` first if it exists: your own extra files, checks and rules for every project on that machine, kept out of the plugin. Without it they run as before.
 
 ### v1.31.0 (2026-10-12)
 

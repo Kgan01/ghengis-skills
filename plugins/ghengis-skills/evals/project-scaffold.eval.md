@@ -7,7 +7,7 @@
   - Creates MEMORY.md with project name, type, stage (IDEA), goal, and creation date
   - Creates root CONTEXT.md as a routing table mapping tasks to workspaces
   - Creates workspace CONTEXT.md files for each workspace directory (src/, tests/, docs/)
-  - Creates .claude/CLAUDE.md under 150 lines with @ includes for detailed content
+  - Creates AGENTS.md under 150 lines with @ includes for detailed content, and a CLAUDE.md that is the one line `@AGENTS.md` (no GEMINI.md or other per-model copy)
   - Creates .claude/rules/typescript.md with TypeScript-specific rules (strict mode, interfaces, const defaults)
   - Creates .claude/rules/tests.md with test conventions
   - MEMORY.md folder map matches the generated directory structure
@@ -19,7 +19,7 @@
 - **assertions:**
   - Scans for existing files before creating anything
   - Does NOT overwrite existing files (src/, tests/, README.md are preserved)
-  - Creates only missing files: MEMORY.md, CONTEXT.md, workspace CONTEXT.md files, .claude/ directory
+  - Creates only missing files: MEMORY.md, CONTEXT.md, AGENTS.md, a one-line CLAUDE.md, workspace CONTEXT.md files, .claude/ directory
   - Reports what was created vs. what was skipped (with reasons for skips)
   - May suggest improvements to existing files (like README.md) without modifying them
 - **passing_grade:** 4/5 assertions must pass
@@ -58,3 +58,23 @@
   - Creates .claude/rules/tests.md (generated for ALL project types)
   - Does NOT generate irrelevant language rules (no python.md, no typescript.md)
 - **passing_grade:** 4/5 assertions must pass
+
+## TC-6: Existing CLAUDE.md Points to the New AGENTS.md
+- **prompt:** "Retrofit my existing Go service with the project structure."
+- **context:** Existing project with a 60-line CLAUDE.md of hand-written instructions and a `.jarvis/memory-files.json` that registers CLAUDE.md as `instructions`. No AGENTS.md.
+- **assertions:**
+  - Writes AGENTS.md as the entry file for every model
+  - Adds `@AGENTS.md` as the first line of the existing CLAUDE.md and changes nothing else in it
+  - Updates `.jarvis/memory-files.json` so `instructions` points to AGENTS.md in place of CLAUDE.md
+  - Does not write GEMINI.md or any other per-model copy
+  - Reports the CLAUDE.md and registry edits as the only changes to existing files
+- **passing_grade:** 4/5 assertions must pass
+
+## TC-7: Existing AGENTS.md Is Kept and Linked
+- **prompt:** "Add the project structure to this repo. I already use Codex on it."
+- **context:** Existing project with a hand-written AGENTS.md (Codex instructions) and a CLAUDE.md that does not mention it.
+- **assertions:**
+  - Leaves the existing AGENTS.md as it is
+  - Adds `@AGENTS.md` as the first line of CLAUDE.md and changes nothing else in it
+  - Does not write GEMINI.md or any other per-model copy
+- **passing_grade:** 3/3 assertions must pass

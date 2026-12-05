@@ -21,17 +21,23 @@ Refresh every memory artifact in the project after a significant work batch, so 
 - After trivial commits (typo fixes, formatting)
 - Inside a subagent
 
+**Local standard.** If `~/.claude/project-standard.md` exists, read it before Phase 0. It is the user's own standard
+for this machine, not part of this skill. Where it changes a phase, do that phase its way, and run its extra steps
+where it places them. A registry role that this skill does not list is handled by that file's rule for it; a role
+that neither one defines is left alone. If the file does not exist, follow this skill as written.
+
 ## Phase 0 — Discovery (only on first run in a project)
 
 If `.jarvis/memory-files.json` doesn't exist, create it by scanning the project. This file is the project's **memory file registry** — auto-project-sync consults it on every subsequent run to know which files to touch.
 
-**Required entries** (always add if file present; create empty if missing):
+**Required entries** (always add if file present; create empty if missing, except the instructions file: an empty
+`AGENTS.md` or `CLAUDE.md` is never created):
 
 | Path | Role | `auto_block` | `append_dated` |
 |---|---|---|---|
 | `MEMORY.md` | `project_dns` | true | false |
 | `CONTEXT.md` | `routing` | true | false |
-| `CLAUDE.md` | `instructions` | false | false |
+| `AGENTS.md` (else `CLAUDE.md`) | `instructions` | false | false |
 | `TODO.md` or `docs/TODO.md` | `todo` | false | true |
 | `CHANGELOG.md` | `changelog` | false | true |
 
@@ -58,7 +64,7 @@ This tells Phase 1 to run `rationale_ingest` for the engineer agent.
   "memory_files": [
     {"path": "MEMORY.md", "role": "project_dns", "auto_block": true},
     {"path": "CONTEXT.md", "role": "routing", "auto_block": true},
-    {"path": "CLAUDE.md", "role": "instructions", "auto_block": false},
+    {"path": "AGENTS.md", "role": "instructions", "auto_block": false},
     {"path": "TODO.md", "role": "todo", "append_dated": true},
     {"path": "CHANGELOG.md", "role": "changelog", "append_dated": true},
     {"path": "docs/lessons-learned.md", "role": "lessons", "append_dated": true}
@@ -67,6 +73,11 @@ This tells Phase 1 to run `rationale_ingest` for the engineer agent.
 ```
 
 Once written, future runs skip discovery and just read this file.
+
+**Registry upkeep (every run, also when the registry already exists):** if `AGENTS.md` exists and `CLAUDE.md` is
+missing or includes `@AGENTS.md`, register `AGENTS.md` with role `instructions` in place of `CLAUDE.md` (Claude
+reads CLAUDE.md, which points to AGENTS.md). Register nothing that
+does not exist.
 
 ## Phase 1 — Mechanical (deterministic, every run)
 
@@ -108,9 +119,9 @@ Read each entry in `memory_files` and act based on `role`:
 ### `role: routing` (CONTEXT.md)
 - The AUTO block is owned by Phase 1. The hand-written section above it can hold workspace-specific routing intent. Append dated bullets there only when a new workspace was introduced this session.
 
-### `role: instructions` (CLAUDE.md)
+### `role: instructions` (AGENTS.md; CLAUDE.md in a project without one)
 - Look for a `Last Updated:` line and bump it to today's date.
-- Do NOT add session summaries here — CLAUDE.md is for *instructions*, not history.
+- Do NOT add session summaries here — this file is for *instructions*, not history.
 
 ### `role: todo`
 - Append new items as `- [ ] [YYYY-MM-DD] <item>` to the end of the file (or under the appropriate section if the file has them).

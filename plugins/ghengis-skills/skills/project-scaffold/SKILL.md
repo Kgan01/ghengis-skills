@@ -1,6 +1,6 @@
 ---
 name: project-scaffold
-description: Use when starting a new project or organizing an existing one — creates self-documenting 4-layer project structure with MEMORY.md, CONTEXT.md, modular CLAUDE.md, and workspace routing
+description: Use when starting a new project or organizing an existing one — creates self-documenting 4-layer project structure with MEMORY.md, CONTEXT.md, an AGENTS.md entry file every model reads, and workspace routing
 allowed-tools: Read Write Edit Bash(mkdir *) Glob
 ---
 
@@ -12,7 +12,12 @@ Starting a new project from scratch, organizing an existing project that lacks s
 
 ## Process
 
-Follow these steps in order when this skill is invoked.
+Follow these steps in order when this skill is invoked. In an existing project, read Step 10 first: its rules
+decide what Steps 3 to 8 may create or change.
+
+**Local standard.** If `~/.claude/project-standard.md` exists, read it before Step 1. It is the user's own standard
+for this machine, not part of this skill. Where it changes a step, do that step its way, and run its extra steps
+where it places them. If the file does not exist, follow this skill as written.
 
 ### Step 1 — Gather Requirements
 
@@ -134,31 +139,35 @@ Code implementation lives here.
 - tests/ for related test files
 ```
 
-### Step 6 — Generate .claude/ Directory
+### Step 6 — Generate AGENTS.md, CLAUDE.md and .claude/
 
-Every scaffolded project gets a `.claude/` directory for Claude Code integration.
+`AGENTS.md` is the entry file every model reads: Claude (through CLAUDE.md), Codex, Gemini/agy and pi all load it.
+Write the project's instructions there once. In a new project `CLAUDE.md` holds the one line `@AGENTS.md` (an
+existing CLAUDE.md: Step 10). Do not write `GEMINI.md` or any other per-model copy (agy already loads AGENTS.md; a
+pointer would load it twice).
 
 ```
 project/
+├── AGENTS.md              # Entry file for every model: what this is, where things are, how to build and test
+├── CLAUDE.md              # One line: @AGENTS.md
 ├── MEMORY.md              # Layer 0 — project identity
 ├── CONTEXT.md             # Layer 1 — workspace routing
 ├── .claude/
-│   ├── CLAUDE.md          # Modular, <150 lines, @ includes
-│   ├── docs/              # Referenced documentation
+│   ├── docs/              # Referenced documentation (AGENTS.md @-includes these)
 │   ├── rules/             # Language/domain rules
 │   └── settings.json      # Permission configuration
 └── [workspaces]/
     └── CONTEXT.md         # Layer 2 — per-workspace guidance
 ```
 
-**CLAUDE.md format rules:**
+**AGENTS.md format rules:**
 - Keep under 150 lines total
 - Use `@.claude/docs/<topic>.md` includes for detailed content
 - Never inline content longer than 3 lines — it belongs in a referenced doc
 - One fact, one place — cross-reference instead of duplicating
 - Update counts when agents/tools/modules change
 
-Example CLAUDE.md:
+Example AGENTS.md:
 ```markdown
 # {Project Name}
 
@@ -204,7 +213,7 @@ Based on detected or specified languages/frameworks, generate relevant rule file
 |---|---|---|
 | `MEMORY.md` | Project DNS, Layer 0 | Already generated in Step 3 |
 | `CONTEXT.md` | Routing, Layer 1 | Already generated in Step 4 |
-| `.claude/CLAUDE.md` (or `CLAUDE.md`) | Instructions for Claude | Already generated in Step 6 |
+| `AGENTS.md` + `CLAUDE.md` | Instructions for every model | Already generated in Step 6 |
 | `TODO.md` (or `docs/TODO.md` if `docs/` exists) | Task tracker | `# TODO\n\n- [ ] [YYYY-MM-DD] (none yet)\n` |
 | `CHANGELOG.md` | Change log | `# Changelog\n\nAll notable changes to this project.\n` |
 
@@ -226,7 +235,7 @@ After Y/N round, **write `.jarvis/memory-files.json`** capturing the chosen regi
   "memory_files": [
     {"path": "MEMORY.md", "role": "project_dns", "auto_block": true},
     {"path": "CONTEXT.md", "role": "routing", "auto_block": true},
-    {"path": ".claude/CLAUDE.md", "role": "instructions", "auto_block": false},
+    {"path": "AGENTS.md", "role": "instructions", "auto_block": false},
     {"path": "TODO.md", "role": "todo", "append_dated": true},
     {"path": "CHANGELOG.md", "role": "changelog", "append_dated": true},
     {"path": "docs/lessons-learned.md", "role": "lessons", "append_dated": true},
@@ -252,6 +261,10 @@ When scaffolding into an existing project:
 3. **Preserve** any existing structure that already serves the same purpose
 4. **Report** what was created vs. what was skipped (with reasons)
 5. **Suggest** improvements to existing files without modifying them
+6. **Entry file** (always): when the project has an `AGENTS.md` (written by Step 6 or already there; an existing
+   one is kept as it is), an existing `CLAUDE.md` that does not include it gets `@AGENTS.md` as its first line
+   (nothing else changes), and an existing `.jarvis/memory-files.json` is updated by the registry
+   rule in `auto-project-sync` Phase 0. These two are exceptions to "never overwrite".
 
 ## Project Lifecycle Stages
 
