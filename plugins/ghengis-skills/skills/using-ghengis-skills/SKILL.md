@@ -1,19 +1,21 @@
 ---
 name: using-ghengis-skills
-description: Use when starting any conversation - establishes how to find and use ghengis-skills, requiring Skill tool invocation before ANY response when a ghengis-skill applies (mirrors superpowers:using-superpowers pattern)
+description: Reference for how to find and use ghengis-skills - load it only when unsure how the skills work. Load a ghengis skill when it clearly fits the task or the user names it, never speculatively.
 ---
 
 <SUBAGENT-STOP>
 If you were dispatched as a subagent to execute a specific task, skip this skill.
 </SUBAGENT-STOP>
 
-<EXTREMELY-IMPORTANT>
-If you think there is even a 1% chance a ghengis-skill might apply to what you are doing, you ABSOLUTELY MUST invoke the skill.
+## Context budget (read first)
 
-IF A SKILL APPLIES TO YOUR TASK, YOU DO NOT HAVE A CHOICE. YOU MUST USE IT.
+Every skill you load costs several thousand tokens of context, and chains load more. Kaegan's sessions were
+running out of context because of speculative skill loads (2026-12-04), so:
 
-This is not negotiable. This is not optional. You cannot rationalize your way out of this.
-</EXTREMELY-IMPORTANT>
+- Load a ghengis skill when the task **clearly** matches its description, or the user names it.
+- Do NOT load a skill "just in case", on a 1% hunch, or to double-check something you already know how to do.
+- When unsure whether a skill fits, don't load it. Do the work; load the skill if you hit the problem it solves.
+- Small tasks (a quick edit, a lookup, a question) need no skill.
 
 ## Why This Skill Exists
 
@@ -38,7 +40,7 @@ Use the `Skill` tool. Invoke with the qualified name: `ghengis-skills:<skill-nam
 
 ## The Rule
 
-**Invoke relevant or requested skills BEFORE any response or action.** Even a 1% chance a skill might apply means invoke it. If the skill turns out to be wrong, drop it.
+**Invoke a skill when it clearly fits the task or the user asks for it.** Not on a hunch: see Context budget above.
 
 ## Decision Flow
 
@@ -85,7 +87,7 @@ digraph ghengis_skill_flow {
     "Reviewing AI output for accuracy?" -> "Use hallucination-detector" [label="yes"];
     "Reviewing AI output for accuracy?" -> "Other ghengis-skill might apply?" [label="no"];
     "Use hallucination-detector" -> "Other ghengis-skill might apply?";
-    "Other ghengis-skill might apply?" -> "Invoke it" [label="yes, even 1%"];
+    "Other ghengis-skill might apply?" -> "Invoke it" [label="clearly fits"];
     "Other ghengis-skill might apply?" -> "Respond" [label="no"];
     "Invoke it" -> "Respond";
 }
@@ -93,7 +95,7 @@ digraph ghengis_skill_flow {
 
 ## Mandatory Trigger Map
 
-These situations ALWAYS require the listed skill — no exceptions:
+Use the listed skill when the situation clearly matches and the task is big enough to need it:
 
 | Situation | Required Skill |
 |---|---|
@@ -156,9 +158,10 @@ These situations ALWAYS require the listed skill — no exceptions:
 | Choosing core types, boundaries, idempotency, test shape | `ghengis-skills:engineering-principles` (read only the principle that applies) |
 | Shipped binary / APK / Electron app / firmware / website with no source | `reverse-engineer-anything` skill + REA MCP tools (`mcp__rea__*`) |
 
-## Aggressive Auto-Fire Skills
+## Proactive Skills
 
-These skills should fire **proactively without user prompting** when their conditions match — don't wait for the user to ask:
+These skills may fire without user prompting, but only when the condition clearly matches AND the work is
+large enough to justify the context cost. For a one-off small subagent prompt or a single small task, skip them:
 
 ### agent-teams — Auto-fire when:
 - User asks "what are some options for X" or "compare approaches"
@@ -181,9 +184,7 @@ These skills should fire **proactively without user prompting** when their condi
 - User signals a major phase done ("Phase X complete", "all done", "great work")
 
 ### meta-prompting — Auto-fire when:
-- About to write ANY subagent prompt
-- About to dispatch via Agent tool with custom prompt
-- Never write subagent prompts freehand without this skill
+- About to write a complex or multi-agent subagent prompt (simple one-off dispatches don't need it)
 
 ### pql-validation — Auto-fire when:
 - Just generated a subagent prompt (validate before dispatch)
@@ -197,20 +198,14 @@ These skills should fire **proactively without user prompting** when their condi
 
 ## Red Flags
 
-These thoughts mean STOP — you're rationalizing:
+Both directions cost something:
 
 | Thought | Reality |
 |---|---|
-| "Superpowers handled this" | Both systems coexist. Check ghengis too. |
-| "I know how to do this" | Skills evolve. Read current version. |
-| "This is too quick to need a skill" | Quick tasks are where errors slip through. Use the skill. |
-| "I'll just write the prompt myself" | meta-prompting + pql-validation prevent stuck/wrong agents. |
-| "The agent finished, looks good" | completion-enforcer catches premature/false completions. |
-| "I'll do shallow research" | If complex, use deep-research. Don't skip the methodology. |
-| "FastAPI is just web code" | The fastapi skill has patterns specific to async/Pydantic v2/dependency injection. Use it. |
-| "I'll just synthesize myself instead of using agent-teams" | Multiple perspectives produce better results than solo synthesis. Use it. |
-| "I'll remember this pattern for next time" | You won't. Blueprint it. |
-| "Sync can wait" | Drift compounds. Sync after every meaningful batch. |
+| "A skill might apply, load it to be safe" | Each load costs thousands of tokens. Load only when it clearly fits. |
+| "This is a quick task" | Then it needs no skill. Do it. |
+| "This is a big multi-agent job, I'll freehand it" | meta-prompting + completion-enforcer earn their cost here. Use them. |
+| "A subagent claims a big job is done" | completion-enforcer catches false completions. Use it for multi-task jobs. |
 
 ## Coexistence with Superpowers
 
