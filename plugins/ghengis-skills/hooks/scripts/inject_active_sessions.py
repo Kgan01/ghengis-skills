@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 """
-UserPromptSubmit hook — reads active-sessions.json and injects a summary
-of what OTHER Claude sessions are currently working on in this project.
-
-Output goes to stdout (hook stdout = injected into user's prompt context).
-Only includes sessions OTHER than the current one.
-Only shows sessions active in the last 30 minutes.
+UserPromptSubmit hook — warns about a real conflict only: another Claude session, active in the
+last 30 minutes, touched a file that this session touched too. Then it names those files and
+sessions. Otherwise it prints nothing, so a prompt costs no extra context. The whole board
+(who is working on what) stays in active-sessions.json for a session that needs to read it.
 """
 import json
 import os
@@ -39,6 +37,7 @@ def main() -> int:
         data = json.load(sys.stdin)
     except (json.JSONDecodeError, ValueError):
         data = {}
+    data = data if isinstance(data, dict) else {}
 
     cwd = _normalize_cwd(data.get("cwd") or "")
     my_session = data.get("session_id") or data.get("sessionId") or ""
@@ -55,28 +54,29 @@ def main() -> int:
     now_ts = datetime.now(timezone.utc).timestamp()
     cutoff = now_ts - (STALE_MINUTES * 60)
 
-    # Other sessions active recently, not me
-    others = {
-        sid: info for sid, info in sessions.items()
-        if sid != my_session and _parse_iso(info.get("last_active", "")) > cutoff
-    }
+    def files(info):           # the board is shared and hand-editable: odd entries count as no files, never a crash
+        fs = info.get("recent_files") if isinstance(info, dict) else None
+        return [f for f in fs if isinstance(f, str) and f] if isinstance(fs, list) else []
 
-    if not others:
+    alias = _normalize_cwd if os.name == "nt" else Path        # Git Bash /c/x and C:\x are the same file on Windows
+    norm = lambda f: os.path.normcase(os.path.normpath(str(cwd / alias(f))))
+    sessions = sessions if isinstance(sessions, dict) else {}
+    mine = {norm(f) for f in files(sessions.get(my_session))}
+    shared = {
+        sid: [f for f in files(info) if norm(f) in mine]
+        for sid, info in sessions.items()
+        if sid != my_session and isinstance(info, dict) and _parse_iso(str(info.get("last_active") or "")) > cutoff
+    }
+    shared = {sid: files for sid, files in shared.items() if files}
+    if not shared:
         return 0
 
-    # Build a compact report
-    lines = ["## [session-coordination] Other Claude sessions in this project"]
-    for sid, info in others.items():
-        last_active = info.get("last_active", "unknown")
-        files = info.get("recent_files", [])
-        # Short session ID
-        short_sid = sid[:8] if len(sid) >= 8 else sid
-        lines.append(f"- **session {short_sid}** (last active {last_active})")
-        if files:
-            lines.append(f"  - touching: " + ", ".join(f"`{f}`" for f in files[:5]))
-
+    lines = ["## [session-coordination] Another session is working on your files"]
+    for sid, files in shared.items():
+        lines.append(f"- **session {sid[:8]}** (last active {sessions[sid].get('last_active', '?')}): "
+                     + ", ".join(f"`{f}`" for f in files[:5]))
     lines.append("")
-    lines.append("_Heads up before editing — avoid colliding with active work above._")
+    lines.append("_Re-read these files before you edit them. Tell that session only if your edit could interfere with its work._")
     lines.append("")
 
     print("\n".join(lines))

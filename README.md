@@ -712,6 +712,11 @@ MIT
 
 Newest first.
 
+### v1.34.0 (2026-12-05)
+
+- **Fewer messages between sessions.** Each message wakes the other session and re-sends its whole context (one note to 15 sessions at ~245K each is ~3.7M tokens). The session-start notice now says: always answer a direct request; start a message only when blocked on a session, about to make an edit that could interfere with its work, or handing back a result it asked for; no status updates, broadcasts or thanks/OK replies. The board stays readable on demand in `.claude/ghengis-chain/active-sessions.json`.
+- **Session warning only on a real conflict.** The per-prompt `[session-coordination]` block now appears only when another live session touched a file this session touched, and names just those files. Most prompts get nothing. Odd board entries never crash it; Git Bash and Windows spellings of one file match. 6 tests.
+- **Team by default.** Where the tri-model harness installed `/adw`, the session-start notice routes substantial code changes through it (Claude builds, Codex or Gemini reviews, gates decide); questions, routine test runs and small edits stay direct.
 ### v1.33.1 (2026-12-05)
 
 - **Hooks no longer stall on the Microsoft Store Python** (`hooks/scripts/run-python.sh`). The launcher used to run `python3 --version` and then `python3 script.py`. On Windows, `python3` is often the Store app alias under `...\Microsoft\WindowsApps`; under load each start took ~37 s, hooks piled up (25 stuck probes on one desktop) and every Bash/Edit/Write call in every session waited on them. The launcher now prefers `python` on Windows (Git Bash, MSYS, Cygwin), skips any `*/WindowsApps/*` path, and picks the interpreter with `command -v` instead of starting one to test it. macOS and Linux still prefer `python3`.

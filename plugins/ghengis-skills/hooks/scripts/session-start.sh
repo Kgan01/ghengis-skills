@@ -30,6 +30,14 @@ pending_escaped=$(escape_for_json "$pending_sync")
 
 session_context="ghengis-skills is installed. Its skills are listed with the Skill tool (prefix ghengis-skills:). Load a skill only when the task clearly matches its description or the user names it. Do not load skills speculatively: each one costs several thousand tokens of context. Small tasks need no skill."
 
+# Team by default, only where the tri-model harness installed /adw.
+if [ -f "${HOME:-}/.claude/commands/adw.md" ]; then
+    session_context="${session_context}\n\nTeam by default: substantial code changes (build, fix, refactor) go through /adw (the adw skill). Its router picks the workflow and the models: Claude builds, Codex or Gemini reviews, deterministic gates decide. Questions, explanations, routine test runs and small edits: do them directly."
+fi
+
+# Each message wakes the other session and re-sends its whole context, so messages stay rare.
+session_context="${session_context}\n\nOther Claude sessions: always answer a direct request from one. Start a message only when you are blocked on a session, about to make an edit that could interfere with its work, or handing back a result it asked for. No status updates, no broadcasts, no replies that only say thanks or OK. Who is working on what: .claude/ghengis-chain/active-sessions.json (read it when you need it)."
+
 # Add pending sync notice
 if [ -n "$pending_sync" ]; then
     session_context="${session_context}\n\n${pending_escaped}\nRun /sync to update project docs."
