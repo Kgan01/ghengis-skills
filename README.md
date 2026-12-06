@@ -12,7 +12,7 @@
 
 [![Skills](https://img.shields.io/badge/skills-88-blue?style=for-the-badge)](./plugins/ghengis-skills/skills/)
 [![Evals](https://img.shields.io/badge/evals-77-green?style=for-the-badge)](./plugins/ghengis-skills/evals/)
-[![Version](https://img.shields.io/badge/version-1.33.0-lightgrey?style=for-the-badge)](#changelog)
+[![Version](https://img.shields.io/badge/version-1.33.1-lightgrey?style=for-the-badge)](#changelog)
 [![Claude Code](https://img.shields.io/badge/Claude_Code-plugin-orange?style=for-the-badge)](https://code.claude.com)
 [![License](https://img.shields.io/badge/license-MIT-purple?style=for-the-badge)](#license)
 
@@ -711,6 +711,10 @@ MIT
 ## Changelog
 
 Newest first.
+
+### v1.33.1 (2026-12-05)
+
+- **Hooks no longer stall on the Microsoft Store Python** (`hooks/scripts/run-python.sh`). The launcher used to run `python3 --version` and then `python3 script.py`. On Windows, `python3` is often the Store app alias under `...\Microsoft\WindowsApps`; under load each start took ~37 s, hooks piled up (25 stuck probes on one desktop) and every Bash/Edit/Write call in every session waited on them. The launcher now prefers `python` on Windows (Git Bash, MSYS, Cygwin), skips any `*/WindowsApps/*` path, and picks the interpreter with `command -v` instead of starting one to test it. macOS and Linux still prefer `python3`.
 
 ### v1.33.0 (2026-12-05)
 
