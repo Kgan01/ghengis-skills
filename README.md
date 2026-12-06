@@ -712,6 +712,10 @@ MIT
 
 Newest first.
 
+### v1.34.1 (2026-12-05)
+
+- **The session board no longer loses updates** (`track_session_activity.py`). Sessions writing `active-sessions.json` at the same moment used to read the same copy and erase each other's entry. Writers now take an OS lock (freed by the OS if a process dies, so never stale), swap in a temp file so a reader never sees half a board, skip one update rather than write unlocked, and drop odd entries instead of crashing. The warning hook retries a read that Windows refuses mid-swap. Codex-reviewed; tests with 16 sessions writing at once.
+
 ### v1.34.0 (2026-12-05)
 
 - **Fewer messages between sessions.** Each message wakes the other session and re-sends its whole context (one note to 15 sessions at ~245K each is ~3.7M tokens). The session-start notice now says: always answer a direct request; start a message only when blocked on a session, about to make an edit that could interfere with its work, or handing back a result it asked for; no status updates, broadcasts or thanks/OK replies. The board stays readable on demand in `.claude/ghengis-chain/active-sessions.json`.

@@ -8,6 +8,7 @@ sessions. Otherwise it prints nothing, so a prompt costs no extra context. The w
 import json
 import os
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -46,9 +47,15 @@ def main() -> int:
     if not sessions_file.exists():
         return 0
 
-    try:
-        sessions = json.loads(sessions_file.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, OSError):
+    for attempt in range(25):                  # Windows refuses the read while the writer swaps the file in
+        try:
+            sessions = json.loads(sessions_file.read_text(encoding="utf-8"))
+            break
+        except PermissionError:
+            time.sleep(0.02)
+        except (ValueError, OSError):
+            return 0
+    else:
         return 0
 
     now_ts = datetime.now(timezone.utc).timestamp()

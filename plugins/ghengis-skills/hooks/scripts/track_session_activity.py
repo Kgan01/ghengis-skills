@@ -25,11 +25,14 @@ This runs ALONGSIDE log_edited_file.py (they do different things):
 import json
 import os
 import sys
+import time
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
 STALE_MINUTES = 30
 MAX_RECENT_FILES = 10
+LOCK_WAIT = 3.0
 
 
 def _normalize_cwd(cwd_str: str) -> Path:
@@ -56,34 +59,85 @@ def main() -> int:
 
     sessions_file = cwd / ".claude" / "ghengis-chain" / "active-sessions.json"
     sessions_file.parent.mkdir(parents=True, exist_ok=True)
+    with _lock(sessions_file) as held:
+        if held:                  # no lock in LOCK_WAIT s: skip this one update rather than erase someone else's
+            _update(sessions_file, session_id, str(cwd), str(file_path))
+    return 0
 
+
+@contextmanager
+def _lock(path: Path):
+    """One writer at a time, so two sessions never erase each other's entry. An OS lock on a lock file beside the
+    board: the OS frees it when a process dies, so it is never stale. Yields whether the lock was taken."""
+    f, held, deadline = open(path.with_suffix(".lock"), "a+b"), False, time.time() + LOCK_WAIT
+    try:
+        while not held and time.time() < deadline:
+            try:
+                if os.name == "nt":
+                    import msvcrt
+                    f.seek(0); msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                held = True
+            except OSError:
+                time.sleep(0.02)
+        yield held
+    finally:
+        if held and os.name == "nt":
+            f.seek(0); msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+        f.close()
+
+
+def _read(sessions_file: Path):
+    """The board, {} when missing or unreadable as JSON, None when Windows keeps refusing to open it."""
+    for attempt in range(25):
+        try:
+            return json.loads(sessions_file.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return {}
+        except PermissionError:                    # a reader or the swap holds it for a moment
+            time.sleep(0.02)
+        except (ValueError, OSError):
+            return {}
+    return None
+
+
+def _update(sessions_file: Path, session_id: str, cwd: str, file_path: str) -> None:
     now = datetime.now(timezone.utc)
     now_iso = now.strftime("%Y-%m-%dT%H:%M:%SZ")
 
-    # Load existing state
-    try:
-        sessions = json.loads(sessions_file.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, OSError, FileNotFoundError):
-        sessions = {}
+    # Load existing state; never write over a board we could not read
+    sessions = _read(sessions_file)
+    if sessions is None:
+        return
 
-    # Prune stale sessions
+    # Prune stale sessions and odd entries (the board is shared and hand-editable)
     cutoff = now.timestamp() - (STALE_MINUTES * 60)
     sessions = {
-        sid: info for sid, info in sessions.items()
-        if _parse_iso(info.get("last_active", "")) > cutoff
+        sid: info for sid, info in (sessions.items() if isinstance(sessions, dict) else [])
+        if isinstance(info, dict) and _parse_iso(str(info.get("last_active") or "")) > cutoff
     }
 
     # Upsert my session
     me = sessions.setdefault(session_id, {"recent_files": []})
     me["last_active"] = now_iso
-    me["cwd"] = str(cwd)
-    recent = me.get("recent_files", [])
+    me["cwd"] = cwd
+    recent = me.get("recent_files") if isinstance(me.get("recent_files"), list) else []
     # Move file to front, dedup, cap
     recent = [file_path] + [f for f in recent if f != file_path]
     me["recent_files"] = recent[:MAX_RECENT_FILES]
 
-    sessions_file.write_text(json.dumps(sessions, indent=2), encoding="utf-8")
-    return 0
+    # Write a temp file and swap it in, so a reader never sees half a board
+    tmp = sessions_file.with_name(f"{sessions_file.name}.{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(sessions, indent=2), encoding="utf-8")
+    for attempt in range(25):                 # Windows refuses the swap while a reader has the file open
+        try:
+            os.replace(tmp, sessions_file)
+            return
+        except PermissionError:
+            time.sleep(0.02)
+    tmp.unlink(missing_ok=True)
 
 
 def _parse_iso(iso_str: str) -> float:
