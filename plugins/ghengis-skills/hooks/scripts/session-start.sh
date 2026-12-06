@@ -32,7 +32,7 @@ session_context="ghengis-skills is installed. Its skills are listed with the Ski
 
 # Team by default, only where the tri-model harness installed /adw.
 if [ -f "${HOME:-}/.claude/commands/adw.md" ]; then
-    session_context="${session_context}\n\nTeam by default: substantial code changes (build, fix, refactor) go through /adw (the adw skill). Its router picks the workflow and the models: Claude builds, Codex or Gemini reviews, deterministic gates decide. Questions, explanations, routine test runs and small edits: do them directly."
+    session_context="${session_context}\n\nTeam by default: substantial code changes (build, fix, refactor) go through /adw (the adw skill). Its router picks the workflow and, for the task, which model builds and which reviews (Claude, Codex or Gemini); deterministic gates decide. Questions, explanations, routine test runs and small edits: do them directly."
 fi
 
 # Each message wakes the other session and re-sends its whole context, so messages stay rare.
