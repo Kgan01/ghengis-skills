@@ -1,15 +1,41 @@
 name: hotfix
-description: Surgical — one frontier builder, tests only, commit immediately. Not pretty, just fixed. For "production is down".
+version: 2
+description: Minimal urgent fix with test-first, full gates, independent review, opt-in factory commit.
+standard: true   # factory standard: RULES.md goes to builders and reviewers; gates run through factory.py
 defaults:
   roster: frontier
 
 phases:
+  - name: test-first
+    kind: agent
+    role: builder
+    session: build
+    prompt: |
+      # Role
+      Write the regression tests required by the task, and nothing else:
+      no implementation, no passing stubs. Follow the repository conventions.
+      Confirm failure for the missing behavior, not an import error or typo.
+      The coordinator runs the deterministic red gate before implementation.
+      Summarize the assertions and expected failure; never fabricate a failure.
+
+      # Task
+      {{task}}
+
+  - name: red
+    kind: gate
+    on_fail: test-first
+    max_retries: 2
+    commands:
+      - name: tests-are-red
+        run: python ~/.claude/tri-model/factory/factory.py gates --expect-red
+
   - name: fix
     kind: agent
     role: builder
     session: build
     prompt: |
       # Role
+      Make the tests green without changing or weakening their assertions.
       You are a surgical HOTFIX agent. Something is broken and speed beats
       elegance: make the minimal change that stops the bleeding. No refactors,
       no cleanups, no "while I'm here". If the proper fix is large, apply the
@@ -24,14 +50,35 @@ phases:
     on_fail: fix
     max_retries: 3
     commands:
-      - name: test
-        run: npm test --if-present
+      # Standard gates: .adw.yaml in the repo, else the set for the language found.
+      # No gates found = the run stops (exit 3). See ~/.claude/tri-model/factory/factory.py.
+      - name: standard-gates
+        run: python ~/.claude/tri-model/factory/factory.py gates
+        timeout_s: 3600
+
+  - name: review
+    kind: agent
+    role: reviewer
+    tools: read,grep,find,ls
+    prompt: |
+      # Role
+      Read-only: do not modify files or commit. Use file reads and saved evidence.
+      First output line: Verdict: PASS | NEEDS_REVISION | FAIL
+      Include nonempty Proved:, Not proved:, and Assumed: sections.
+      Inspect the changed files and saved gate evidence. Check that the tests
+      pin the requested behavior, the change is minimal, and full gates passed.
+
+      # Task
+      {{task}}
+
+      # BUILDER output
+      {{prior.fix}}
 
   - name: commit
     kind: gate
-    always: true
     max_retries: 0
+    # Opt-in only: factory respects the committed auto_commit setting.
     commands:
       - name: git-commit
         run: >-
-          git add -A && (git diff --cached --quiet || git commit -m "hotfix: {{task72}}")
+          python ~/.claude/tri-model/factory/factory.py commit -m "hotfix: {{task72}}"

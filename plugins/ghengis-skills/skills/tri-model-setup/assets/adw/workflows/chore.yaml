@@ -1,9 +1,34 @@
 name: chore
-description: Single cheap agent + gates. For mechanical work that doesn't deserve the full SDLC.
+version: 2
+description: Code-changing chores only; test-first, full gates, independent review. Documentation-only work uses explicit chore-docs selection.
+standard: true   # factory standard: RULES.md goes to builders and reviewers; gates run through factory.py
 defaults:
   roster: budget
 
 phases:
+  - name: test-first
+    kind: agent
+    role: builder
+    session: build
+    prompt: |
+      # Role
+      Write the regression tests required by the task, and nothing else:
+      no implementation, no passing stubs. Follow the repository conventions.
+      Confirm failure for the missing behavior, not an import error or typo.
+      The coordinator runs the deterministic red gate before implementation.
+      Summarize the assertions and expected failure; never fabricate a failure.
+
+      # Task
+      {{task}}
+
+  - name: red
+    kind: gate
+    on_fail: test-first
+    max_retries: 2
+    commands:
+      - name: tests-are-red
+        run: python ~/.claude/tri-model/factory/factory.py gates --expect-red
+
   - name: build
     kind: agent
     role: builder
@@ -14,6 +39,8 @@ phases:
       asked — no refactors, no scope creep. Summarize files touched when done.
       Deterministic gates run after you; make them pass.
 
+      Make the tests green without changing or weakening their assertions.
+
       # Task
       {{task}}
 
@@ -22,9 +49,26 @@ phases:
     on_fail: build
     max_retries: 2
     commands:
-      - name: typecheck
-        run: npm run typecheck --if-present
-      - name: lint
-        run: npm run lint --if-present
-      - name: test
-        run: npm test --if-present
+      # Standard gates: .adw.yaml in the repo, else the set for the language found.
+      # No gates found = the run stops (exit 3). See ~/.claude/tri-model/factory/factory.py.
+      - name: standard-gates
+        run: python ~/.claude/tri-model/factory/factory.py gates
+        timeout_s: 3600
+
+  - name: review
+    kind: agent
+    role: reviewer
+    tools: read,grep,find,ls
+    prompt: |
+      # Role
+      Read-only: do not modify files or commit. Use file reads and saved evidence.
+      First output line: Verdict: PASS | NEEDS_REVISION | FAIL
+      Include nonempty Proved:, Not proved:, and Assumed: sections.
+      Inspect the changed files and saved gate evidence. Check that the tests
+      pin the requested behavior, the change is minimal, and full gates passed.
+
+      # Task
+      {{task}}
+
+      # BUILDER output
+      {{prior.build}}

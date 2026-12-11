@@ -1,0 +1,86 @@
+name: chore-docs
+version: 1
+description: Documentation-only changes by explicit workflow selection; genuine content RED, documentation, full gates, independent review. No task-text bypass.
+standard: true
+defaults:
+  roster: budget
+
+phases:
+  - name: test-first
+    kind: agent
+    role: builder
+    session: build
+    prompt: |
+      Write genuine content assertions for the actual requested document content, links, and quotes,
+      not invented application behavior. Use the repository's existing test conventions
+      and active gates; no implementation and no document edits in this phase.
+      Tie every assertion to the request and its authoritative reference or local link target.
+      Do not fetch network resources or invent quotes. Report unavailable references as blocked.
+      If the content already satisfies the request, stop and report no change.
+      Do not manufacture a failure, damage correct content, or add arbitrary expectations.
+      The coordinator runs the RED check; if no assertion fails, it stops before build without repair retries.
+      Otherwise report the genuine content mismatch; the coordinator runs the real RED gate.
+      After RED, only documentation and its genuine content tests may change.
+      Do not weaken or bypass gates, assertions, baselines, or workflow checks.
+
+      # Task
+      {{task}}
+
+  - name: red
+    kind: gate
+    on_fail: test-first
+    max_retries: 0
+    commands:
+      - name: content-tests-are-red
+        run: python ~/.claude/tri-model/factory/factory.py gates --expect-red
+
+  - name: build
+    kind: agent
+    role: builder
+    session: build
+    prompt: |
+      After the coordinator confirms genuine content RED, correct the requested documentation.
+      After RED, only documentation and its genuine content tests may change.
+      Make tests green without changing or weakening their assertions.
+      Do not alter application behavior, dependencies, test infrastructure, or unrelated files.
+      Do not weaken or bypass gates, assertions, baselines, or workflow checks.
+      Preserve accurate quotes and resolve local links against real targets.
+      If the request is already satisfied, stop and report no change; never manufacture edits.
+      Summarize changed documents, content assertions, and remaining uncertainties honestly.
+      Full verification and independent review are still pending. Do not commit.
+
+      # Task
+      {{task}}
+
+      # Content assertions
+      {{prior.test-first}}
+
+  - name: verify
+    kind: gate
+    on_fail: build
+    max_retries: 2
+    commands:
+      - name: standard-gates
+        run: python ~/.claude/tri-model/factory/factory.py gates
+        timeout_s: 3600
+
+  - name: review
+    kind: agent
+    role: reviewer
+    tools: read,grep,find,ls
+    prompt: |
+      Read-only: do not modify files or commit. Inspect files and saved gate evidence.
+      First output line: Verdict: PASS | NEEDS_REVISION | FAIL
+      Include nonempty Proved:, Not proved:, and Assumed: sections.
+      Check requested content, links, and quotes against the request and available references.
+      Confirm genuine content assertions exposed the original mismatch, not invented behavior.
+      Confirm that after RED only documentation and its genuine content tests changed.
+      Do not weaken or bypass gates; reject missing full-gate evidence or unsupported claims.
+      Reject fabricated failures, unrelated application changes, weakened assertions, and false quotes.
+      If references cannot be verified, state the limitation and do not claim proof.
+
+      # Task
+      {{task}}
+
+      # Documentation summary
+      {{prior.build}}
