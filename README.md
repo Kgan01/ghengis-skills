@@ -10,9 +10,9 @@
                      S K I L L S
 ```
 
-[![Skills](https://img.shields.io/badge/skills-61-blue?style=for-the-badge)](./plugins/ghengis-skills/skills/)
-[![Evals](https://img.shields.io/badge/evals-77-green?style=for-the-badge)](./plugins/ghengis-skills/evals/)
-[![Version](https://img.shields.io/badge/version-1.33.1-lightgrey?style=for-the-badge)](#changelog)
+[![Skills](https://img.shields.io/badge/skills-62-blue?style=for-the-badge)](./plugins/ghengis-skills/skills/)
+[![Evals](https://img.shields.io/badge/evals-53-green?style=for-the-badge)](./plugins/ghengis-skills/evals/)
+[![Version](https://img.shields.io/badge/version-1.36.0-lightgrey?style=for-the-badge)](#changelog)
 [![Claude Code](https://img.shields.io/badge/Claude_Code-plugin-orange?style=for-the-badge)](https://code.claude.com)
 [![License](https://img.shields.io/badge/license-MIT-purple?style=for-the-badge)](#license)
 
@@ -20,7 +20,7 @@
 
 </div>
 
-61 skills for Claude Code: supervised build / debug / ship chains, a **tri-model harness** that puts Gemini and GPT to work alongside Claude (`/adw`, `/opinion`, `/fusion`, `/auto-validate`, `/gauntlet`), agent-reliability guards, and domain expertise across 20+ fields. Skills load on demand. Unlike MCP servers that add tool schemas to every message, a skill costs nothing until a task matches its trigger, and an autoloader makes sure the right one fires.
+62 skills for Claude Code: supervised build / debug / ship chains, a **tri-model harness** that puts Gemini and GPT to work alongside Claude (`/adw`, `/opinion`, `/fusion`, `/auto-validate`, `/gauntlet`), agent-reliability guards, and domain expertise across 20+ fields. Skills load on demand. Unlike MCP servers that add tool schemas to every message, a skill costs nothing until a task matches its trigger, and an autoloader makes sure the right one fires.
 
 ---
 
@@ -54,7 +54,7 @@ In Claude Code, run these four commands one at a time. Each block is one line yo
 
 **5. Fully restart Claude Code.** Use `/exit` or Ctrl+C, then run `claude` again. `/reload-plugins` is not enough: the statusline config and newly added skills are only picked up at startup.
 
-All 61 skills are then available in every session (CLI, desktop, and mobile). Claude loads them automatically when a task matches.
+All 62 skills are then available in every session (CLI, desktop, and mobile). Claude loads them automatically when a task matches.
 
 ### Optional: the tri-model rig
 
@@ -480,7 +480,7 @@ Sample `cognition.jsonl` entry:
 
 ## Skills
 
-All 88, grouped by what they do. Most fire automatically from their trigger descriptions. The rest you run explicitly as `/ghengis-skills:<name>`.
+All 62, grouped by what they do. Most fire automatically from their trigger descriptions. The rest you run explicitly as `/ghengis-skills:<name>`.
 
 Retired skills live in the ghengis-archive plugin in this marketplace.
 
@@ -501,7 +501,7 @@ Retired skills live in the ghengis-archive plugin in this marketplace.
 | **reload-ghengis** | Force-syncs the plugin from GitHub `master`, bypassing `/plugin update` caching. Always runs the latest refresh script, falling back to the bundled copy only when offline. | `/ghengis-skills:reload-ghengis`, then a full restart. |
 | **using-ghengis-skills** | The autoloader, injected at session start, which makes Claude check for and invoke a matching ghengis-skill before responding. | Always on. No invocation needed. |
 
-### Agentic Engineering (8)
+### Agentic Engineering (5)
 
 | Skill | What It Does | How to Use |
 |-------|-------------|-----------|
@@ -511,7 +511,7 @@ Retired skills live in the ghengis-archive plugin in this marketplace.
 | **blueprint-compilation** | Spots repeated multi-step workflows and compiles them into reusable pipelines (trace recording → pattern detection → progressive compilation). | *"I keep doing the same thing, let's automate it"*. |
 | **project-scaffold** | Generates a 4-layer self-documenting project structure: MEMORY.md, CONTEXT.md, per-workspace guidance, an `AGENTS.md` entry file every model reads (CLAUDE.md points to it), a `.claude/` directory, and for projects with code a code map plus live map page (`code-map`) that agents and you share. | *"scaffold this project"*, or `/ghengis-skills:project-scaffold`. |
 
-### Agent Reliability (4)
+### Agent Reliability (3)
 
 | Skill | What It Does | How to Use |
 |-------|-------------|-----------|
@@ -519,7 +519,7 @@ Retired skills live in the ghengis-archive plugin in this marketplace.
 | **hallucination-detector** | Signal-based detection of fabricated URLs, unsourced statistics, fake citations, and impossible future claims, with no LLM verification call. | *"fact-check this"*. Used in the `task-complete` chain. |
 | **context-health** | Tracks context usage and task drift, with three recovery strategies (truncate, checkpoint-restart, re-anchor). | *"are we still on track?"* in long sessions. |
 
-### Agent Learning & Adaptation (8)
+### Agent Learning & Adaptation (27)
 
 | Skill | What It Does | How to Use |
 |-------|-------------|-----------|
@@ -567,11 +567,7 @@ Retired skills live in the ghengis-archive plugin in this marketplace.
 |-------|-------------|-----------|
 | **deep-research** | 7-phase iterative method (Clarify, Draft, Gap Analysis, Targeted Research, Refine, Red Team, Converge) with confidence levels. | *"deep dive into X"*, *"red-team this"*. |
 | **general-research** | One-pass rigorous research: CRAAP source evaluation, structured findings with confidence levels. | *"research X"*. |
-
-### Security & Code Analysis (3)
-
-| Skill | What It Does | How to Use |
-|-------|-------------|-----------|
+| **seed-scout** | Finds the SBIR/STTR-funded companies closest to a startup idea in public award data (NSF API + SBIR.gov export), checks which ones paid off, places the idea against them, and drafts the NSF Project Pitch with placeholders instead of invented facts. Script: `seed_data.py`. | *"find SBIR awards like my idea"*, *"America's Seed Fund"*. |
 
 ### Code Maps & Visual Output (7)
 
@@ -587,13 +583,14 @@ Custom versions of seven tools, built around one idea: agents and you share one 
 | **skim** | Attention-friendly answers: bold bottom line first, three to five spaced points with one key phrase each, plain words, one next step; plus a rundown shape for long threads and logs. Written from the idea behind [attention-span](https://github.com/alexgreensh/attention-span) (AGPL-3.0); none of its text or files are used. | *"skim mode"*, *"ADHD mode"*, *"give me the rundown"*. Off with *"normal mode"*. |
 | **diverge** | Isolated parallel idea branches under different frames, then scoring, trap flags and two deepened picks. Gated so it only runs when the question is open and costly. Adapted from [ADHD](https://github.com/UditAkhourii/adhd) (MIT, Udit Akhourii). | *"diverge on this"*, or costly design and naming questions. |
 
-### Operations (3)
+### Operations (2)
 
 | Skill | What It Does | How to Use |
 |-------|-------------|-----------|
 | **remote-access-setup** | Sets up Tailscale (private network) on every device, Sunshine on the computer to control, and Moonlight on the devices you control from — Windows, macOS, Linux, phones. Covers the traps that break unattended hosts (no monitor, autologin, sleep/WoL, RDP conflict, Tailscale key expiry), never forwards router ports, never handles the person's passwords. Ships a client-facing explainer PDF written in ASD-STE100 style (`explainer/`). | *"set up remote access"*, *"let me use my desktop from my laptop"*, *"install Tailscale and Moonlight"*. |
+| **system-scaffold** | Organizes a whole Windows machine across drives: walks every drive, classifies content by tier, lets you correct the classes, then writes a master index and per-drive context files. | *"Reorganize my computer"*, *"organize my drives"*. |
 
-### Domain Expertise (21)
+### Domain Expertise (8)
 
 | Skill | What It Does | How to Use |
 |-------|-------------|-----------|
@@ -605,11 +602,6 @@ Custom versions of seven tools, built around one idea: agents and you share one 
 | **tutoring** | Socratic method, level assessment, scaled worked examples, misconception correction. | *"walk me through X"*. |
 | **time-perception** | Time awareness for Claude: tracks elapsed time between messages, task durations, project switching, and activity patterns via hooks. | Always on once installed. |
 | **devops** | Solo-dev deployment: Docker multi-stage, GitHub Actions, SSL, environments, rollback. | *"set up CI/CD"*. |
-
-### Framework Skills (4)
-
-| Skill | What It Does | How to Use |
-|-------|-------------|-----------|
 
 ---
 
@@ -652,7 +644,7 @@ The plugin ships 7 subagents with isolated context (`plugins/ghengis-skills/agen
 
 ## Evals
 
-52 skills have evaluation cases in `plugins/ghengis-skills/evals/`: scenarios with specific assertions that check whether a skill produces methodology-driven output rather than a generic response. The 9 without evals are mostly installers and infrastructure (`setup`, `install-statusline`, `reload-ghengis`, `using-ghengis-skills`, `tri-model-setup`, `notebooklm-pack-setup`, `time-perception`, `system-scaffold`) plus `evolving-cognition`. Retired skills keep their evals in the ghengis-archive plugin.
+53 skills have evaluation cases in `plugins/ghengis-skills/evals/`: scenarios with specific assertions that check whether a skill produces methodology-driven output rather than a generic response. The 9 without evals are mostly installers and infrastructure (`setup`, `install-statusline`, `reload-ghengis`, `using-ghengis-skills`, `tri-model-setup`, `notebooklm-pack-setup`, `time-perception`, `system-scaffold`) plus `evolving-cognition`. Retired skills keep their evals in the ghengis-archive plugin.
 
 ```
 evals/{skill-name}.eval.md
@@ -685,6 +677,14 @@ MIT
 ## Changelog
 
 Newest first.
+
+### v1.36.0 (2026-12-11)
+
+- **Leaner default load.** 20 rarely used skills moved to the new `ghengis-archive` plugin in this marketplace (their evals went with them). Nothing in it loads unless you enable it, so every session start and compaction lists fewer skill descriptions. 8 domain-specific skills left the public repo. Counts and catalogs updated; `system-scaffold` added to the skills table.
+
+### v1.35.0 (2026-12-11)
+
+- **`seed-scout` (new skill).** For a startup idea and US government seed money (SBIR/STTR, NSF's America's Seed Fund): pulls funded awards from the NSF Award Search API and an SBIR.gov export, ranks the closest companies, follows each one forward (Phase II, money raised, acquired, still selling, gone) with a source and date per outcome, places the idea against the ones that paid off, and drafts the four NSF Project Pitch sections within their character limits. Facts about the person's company come only from them; anything else stays a bracketed placeholder. Draft only: it never signs in to or submits on an agency site. `seed_data.py` (stdlib only: `nsf`, `sbir`, `rank`); 4 tests run offline. Idea from a short video demo of a single prompt; nothing copied. Autoloader routes to it. 1 eval file.
 
 ### v1.34.1 (2026-12-05)
 

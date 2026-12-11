@@ -104,6 +104,7 @@ Use the listed skill when the situation clearly matches and the task is big enou
 | Subagent reports DONE / completes | `ghengis-skills:completion-enforcer` (verify it actually finished) |
 | User asks for research that needs depth/iteration | `ghengis-skills:deep-research` |
 | User asks for quick lookup | `ghengis-skills:general-research` |
+| Startup idea + SBIR/STTR, NSF "America's Seed Fund" or other government seed grants | `ghengis-skills:seed-scout` (draft only; never submits) |
 | Setting up DevOps / CI/CD / Docker | `ghengis-skills:devops` |
 | Need multiple creative perspectives, parallel ideation, or comparing 2+ approaches | **`ghengis-skills:agent-teams` (AUTO-FIRE)** |
 | Noticed a repeated multi-step workflow done 2+ times (e.g., research→spec→plan→execute happens regularly) | **`ghengis-skills:blueprint-compilation` (AUTO-FIRE)** |

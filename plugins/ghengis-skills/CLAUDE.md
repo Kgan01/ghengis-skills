@@ -1,6 +1,6 @@
 # Ghengis Skills
 
-> 81 skills for Claude Code — agentic engineering, agent reliability, domain expertise.
+> 62 skills for Claude Code — agentic engineering, agent reliability, domain expertise.
 
 ## Structure
 

@@ -7,7 +7,7 @@
     {
       "name": "ghengis-skills",
       "source": "./plugins/ghengis-skills",
-      "description": "61 skills covering the tri-model harness (Claude+Gemini+GPT routing), multi-agent orchestration, prompt quality, agent reliability, and domain expertise"
+      "description": "62 skills covering the tri-model harness (Claude+Gemini+GPT routing), multi-agent orchestration, prompt quality, agent reliability, and domain expertise"
     },
     {
       "name": "ghengis-archive",
