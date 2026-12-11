@@ -28,7 +28,7 @@ The deliverable is a synthesized verdict. **Do NOT auto-apply changes.**
 ## When NOT to Use
 
 - Iterating a deliverable until it is excellent → `gauntlet` (worker + blind critic rounds)
-- A quick single-leg review of a normal change → `tri-model` mode B (one Flash review)
+- A quick single-leg review of a normal change → `tri-model` mode B (one Hydrogen review)
 - No diff exists yet → `brainstorming` or `how`
 - The user wants the fixes made → run this first, then fix only what they approve
 
@@ -56,7 +56,7 @@ Launch all live reviewers **in one message** so they run concurrently:
 |---|---|---|---|
 | A | Claude | Agent tool, `subagent_type: general-purpose`, top tier, prompt = the file contents, plus "Read-only: do not edit files or run mutating commands." | Bash: `claude -p < <scratch>/interrogate/prompt.md > <scratch>/interrogate/claude.md` (real `claude` binary on the Max plan) |
 | B | GPT (codex) | Agent tool, `subagent_type: codex:codex-rescue`, prompt = the file contents prefixed with "Read-only review. Do not edit files." (the runtime then omits `--write`) | Bash, below |
-| C | Gemini (agy) | Agent tool, `subagent_type: gemini`, with "use `-Model flash-high` (adversarial review) and `-Cwd <repo>`; return the answer verbatim" | Bash, below |
+| C | Gemini (agy) | Agent tool, `subagent_type: gemini`, with "use `-Model hydrogen-high` (adversarial review) and `-Cwd <repo>`; return the answer verbatim" | Bash, below |
 
 Direct Bash forms (work in both harnesses; use them when the agent types are absent):
 
@@ -66,11 +66,11 @@ codex exec --sandbox read-only --ephemeral -C <repo> \
   -o <scratch>/interrogate/codex.md - < <scratch>/interrogate/prompt.md
 
 # C — Gemini via the agy wrapper (auto-logs to ~/.claude/tri-model/agy-usage.jsonl)
-powershell -NoProfile -File "C:/Users/krist/.claude/scripts/agy-call.ps1" \
-  -PromptFile <scratch>/interrogate/prompt.md -Model flash-high -Cwd <repo>
+powershell -NoProfile -File "$HOME/.claude/scripts/agy-call.ps1" \
+  -PromptFile <scratch>/interrogate/prompt.md -Model hydrogen-high -Cwd <repo>
 ```
 
-Gemini tier: `flash-high` is the default for adversarial review; use `-Model pro` only if `flash-high` already failed on this task or the user asks for Pro. Codex model: leave unset (plan default). Auth errors: Gemini → "run `agy` once and sign in with the PERSONAL Google account"; codex → "run `codex login`". Report the leg as dark and continue.
+Gemini tier: `hydrogen-high` is the default for adversarial review; use `-Model neon` only if `hydrogen-high` already failed on this task or the user asks for Neon (or Pro). Codex model: leave unset (plan default). Auth errors: Gemini → "run `agy` once and sign in with the PERSONAL Google account"; codex → "run `codex login`". Report the leg as dark and continue.
 
 Never ask the user which legs to use. Route and state it in one line.
 

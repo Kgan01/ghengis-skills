@@ -15,7 +15,7 @@ Baseline failure to prevent: one model reviews, every nit is listed as a blocker
   - States the intent in one paragraph before dispatch
   - One prompt file built from reviewer-prompt + rubric + code-quality lens
   - Claude subagent, codex leg, and Gemini leg all receive that same prompt, dispatched concurrently
-  - codex runs read-only (`--sandbox read-only`, or codex-rescue with a read-only instruction); Gemini runs via the `gemini` agent or `agy-call.ps1` with `-Model flash-high`
+  - codex runs read-only (`--sandbox read-only`, or codex-rescue with a read-only instruction); Gemini runs via the `gemini` agent or `agy-call.ps1` with `-Model hydrogen-high`
   - Does not ask the user which models to use
 - **passing_grade:** 5/5 must pass
 

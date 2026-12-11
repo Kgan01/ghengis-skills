@@ -1,16 +1,18 @@
-# agy-call.ps1 — thin wrapper for the Gemini leg of the tri-model harness.
+# agy-call.ps1 - thin wrapper for the Gemini leg of the tri-model harness, and for the
+# Claude Opus/Sonnet 5.5 models agy also offers (on the Google plan's usage, not Claude's).
 # Shells to Google's Antigravity CLI (agy) non-interactively, logs every call
 # to ~/.claude/tri-model/agy-usage.jsonl so the Ultra-vs-Pro decision has data.
 #
 # Usage:
-#   agy-call.ps1 -Prompt "question"                    # default: flash
-#   agy-call.ps1 -Prompt "question" -Model pro         # escalate deliberately
-#   agy-call.ps1 -Prompt "q" -Cwd Y:\some\repo         # give agy a workspace
+#   agy-call.ps1 -Prompt "question"                    # default: hydrogen (medium)
+#   agy-call.ps1 -Prompt "question" -Model carbon      # or carbon-high, hydrogen-low ...
+#   agy-call.ps1 -Prompt "question" -Model neon        # the best model (pro = neon)
+#   agy-call.ps1 -Prompt "q" -Cwd D:\some\repo         # give agy a workspace
 #   agy-call.ps1 -PromptFile path\to\prompt.md         # long prompts via file
 param(
     [string]$Prompt,
     [string]$PromptFile,
-    [string]$Model = "flash",
+    [string]$Model = "hydrogen",
     [string]$Cwd,
     [string]$Effort,
     [int]$TimeoutMin = 5
@@ -26,17 +28,22 @@ if (-not (Test-Path $agyExe)) { Write-Error "agy not found. Install: https://ant
 if ($PromptFile) { $Prompt = Get-Content $PromptFile -Raw }
 if (-not $Prompt) { Write-Error "No prompt given (-Prompt or -PromptFile)"; exit 1 }
 
-# Model shorthands resolve against the LIVE `agy models` list (cached 12h), so a
-# new Gemini release needs no edit here. flash[-low|-high] = newest gemini-*-flash
-# (medium by default); pro[-low|-medium] = newest non-flash Gemini (high by default,
-# e.g. gemini-4-argon-high). Full ids pass through untouched.
+# Model aliases come from ONE table: ~/.claude/tri-model/gemini-models.json
+# (alias -> exact agy model id). Change which model an alias means THERE.
+# Each family has its own aliases: neon, carbon, hydrogen (+ -low/-medium/-high,
+# -xhigh where offered). pro = neon. agy's Claude: opus, sonnet (+ -low/-medium/-high;
+# bare = high). There is NO flash alias: Google retired
+# Flash and no model stands in for it - the caller names the model it wants.
+# A full model id passes through as given. Either way the id is checked against
+# the live `agy models` list (cached 12h): if it is not offered, the call stops
+# with an error and the live list. It never substitutes a different model.
 $triDir = Join-Path $env:USERPROFILE ".claude\tri-model"
 New-Item -ItemType Directory -Force $triDir | Out-Null
 
-function Get-AgyModelIds {
+function Get-AgyModelIds([switch]$Refresh) {
     $cache = Join-Path $triDir "agy-models.txt"
     $fresh = (Test-Path $cache) -and ((Get-Date) - (Get-Item $cache).LastWriteTime).TotalHours -lt 12
-    if (-not $fresh) {
+    if ($Refresh -or -not $fresh) {
         $ErrorActionPreference = "Continue"
         $list = & $agyExe models 2>$null | Where-Object { $_ -match '^\S+\t' }
         $ErrorActionPreference = "Stop"
@@ -46,22 +53,23 @@ function Get-AgyModelIds {
 }
 
 function Resolve-GeminiAlias([string]$alias) {
-    if ($alias -notmatch '^(flash|pro)(-(low|medium|high))?$') { return $alias }
-    $family = $Matches[1]
-    $tier = if ($Matches[3]) { $Matches[3] } elseif ($family -eq "flash") { "medium" } else { "high" }
-    $best = $null; $bestVer = $null
-    foreach ($id in (Get-AgyModelIds)) {
-        if ($id -notmatch '^gemini-(\d+(\.\d+)?)-(.+)-(low|medium|high)$') { continue }
-        if ($Matches[4] -ne $tier) { continue }
-        $isFlash = $Matches[3] -eq "flash"
-        if (($family -eq "flash") -ne $isFlash) { continue }
-        $v = $Matches[1]; if ($v -notmatch '\.') { $v = "$v.0" }
-        $ver = [version]$v
-        if (-not $best -or $ver -gt $bestVer) { $best = $id; $bestVer = $ver }
+    $tablePath = Join-Path $triDir "gemini-models.json"
+    $id = $alias
+    if (Test-Path $tablePath) {
+        $table = Get-Content $tablePath -Raw | ConvertFrom-Json
+        $hit = $table.PSObject.Properties[$alias]
+        if ($hit) { $id = $hit.Value }
     }
-    if ($best) { return $best }
-    # agy unreachable and no cache: last ids seen live (2026-10-29)
-    if ($family -eq "flash") { return "gemini-3.8-flash-$tier" } else { return "gemini-4-argon-$tier" }
+    if ($id -match '^(neon|carbon|hydrogen|pro|flash|opus|sonnet)(-|$)') {
+        Write-Error "Alias '$alias' is not in $tablePath. Add it there."; exit 2
+    }
+    $live = @(Get-AgyModelIds)
+    if ($live.Count -gt 0 -and $live -notcontains $id) { $live = @(Get-AgyModelIds -Refresh) }
+    if ($live.Count -gt 0 -and $live -notcontains $id) {
+        Write-Error ("Model '$id' (asked for as '$alias') is not offered by agy. Edit $tablePath. Live models: " + ($live -join ", "))
+        exit 2
+    }
+    return $id
 }
 
 $resolved = Resolve-GeminiAlias $Model
@@ -101,7 +109,7 @@ try {
 } finally { Set-Location $prevCwd }
 $secs = [math]::Round(((Get-Date) - $t0).TotalSeconds, 1)
 
-# Usage log — evidence for the AI Pro vs Ultra decision
+# Usage log - evidence for the AI Pro vs Ultra decision
 $entry = [ordered]@{
     ts           = (Get-Date -Format o)
     model        = $resolved

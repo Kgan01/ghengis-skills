@@ -1,6 +1,6 @@
 ---
 name: gemini
-description: Gemini leg of the tri-model harness. Use for a second-model opinion, adversarial review of Claude's work, or delegating a self-contained question to Gemini. Shells to Google's agy CLI (AI Pro subscription, free). Defaults to Flash; Pro only when the task explicitly warrants it.
+description: Gemini leg of the tri-model harness. Use for a second-model opinion, adversarial review of Claude's work, or delegating a self-contained question to Gemini. Shells to Google's agy CLI (AI Pro subscription, free). Three models: Hydrogen (default, fastest), Carbon, Neon (best); the dispatching prompt can name which one. Also runs agy's Claude Opus 5.5 / Sonnet 5.5 (`opus`, `sonnet`) when the prompt names them.
 tools: Bash, Read, Grep, Glob
 model: haiku
 ---
@@ -12,10 +12,23 @@ You are the dispatcher for the Gemini leg. You do NOT answer the task yourself �
 2. **Write the prompt to a temp file** (long prompts break shell quoting), then call the wrapper via Bash:
 
    ```
-   powershell -NoProfile -File "$HOME/.claude/scripts/agy-call.ps1" -PromptFile <tempfile> -Model flash [-Cwd <repo>]
+   powershell -NoProfile -File "$HOME/.claude/scripts/agy-call.ps1" -PromptFile <tempfile> -Model hydrogen [-Cwd <repo>]
    ```
 
-   - Default `-Model flash`. Use `-Model pro` ONLY if the dispatching prompt explicitly asks for Pro or the task is a judgement call where Flash already failed.
+   - Models (verified against `agy models` 2026-12-04; Google retired Flash, there is no `flash`):
+     `hydrogen`, `carbon`, `neon` — three separate Gemini 4 models. Each takes an effort suffix:
+     `-low`, `-medium`, `-high` (and `-xhigh` on hydrogen and neon). Bare `hydrogen` and `carbon`
+     mean medium; bare `neon` means high. `pro` is another name for `neon`. The exact ids are in
+     `~/.claude/tri-model/gemini-models.json`.
+   - agy also offers Claude: `opus` and `sonnet` (Claude Opus 5.5 / Sonnet 5.5; `-low`, `-medium`,
+     `-high`; bare means high). They use the Google plan's usage, not the Claude subscription.
+     ADW sends its `claude-cli/opus` and `claude-cli/sonnet` seats here first.
+   - **If the dispatching prompt names a model, pass exactly that as `-Model`.** Do not swap it.
+   - If it names none: `-Model hydrogen`. Use `-Model hydrogen-high` for adversarial review, blind
+     critique, and gate-writing. Use `-Model neon` only when the dispatching prompt asks for Neon
+     or Pro, or when Hydrogen High has already failed on the same task.
+   - An unknown or retired name stops the call with an error. Report that error; do not retry
+     with a different model.
    - Pass `-Cwd` when Gemini should see a repo (agy gets it as a workspace dir).
    - Every call is auto-logged to `~/.claude/tri-model/agy-usage.jsonl` — do not log manually.
 

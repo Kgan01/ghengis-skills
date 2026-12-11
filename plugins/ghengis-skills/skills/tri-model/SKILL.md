@@ -14,7 +14,7 @@ Baseline failure this skill exists to prevent (observed in production, 2026-08):
 | Leg | Metering | Role |
 |---|---|---|
 | **Claude** (this session + Agent tool) | unmetered (Max $200) | most of the work, at the TOP tier — Opus/Fable for thinking and review |
-| **Gemini** (`gemini` agent → `agy`) | AI Pro sub | Flash for fast dedicated tasks; Pro for cross-family critique |
+| **Gemini** (`gemini` agent → `agy`) | AI Pro sub | Hydrogen for fast dedicated tasks; Neon for cross-family critique. agy also runs Claude Opus/Sonnet 5.5 on the Google plan's usage |
 | **GPT** (`codex` CLI + plugin) | ChatGPT Pro 5x | real building work + adversarial review — this plan sits idle otherwise |
 
 ## Quality First
@@ -26,9 +26,9 @@ that is *already fully specified*.
 
 | Work | Model tier |
 |---|---|
-| Thinking, design, review, judgement, anything ambiguous | frontier — Opus 5 / Fable / GPT-5.6-sol / Gemini 3.1 Pro |
+| Thinking, design, review, judgement, anything ambiguous | frontier — Opus 5.5 / Fable / gpt-6-astra / Gemini 4 Neon |
 | Bulk building where the approach is decided | Sonnet, or codex (its plan is otherwise idle) |
-| **Pre-specified mechanical execution** — "just do exactly this" | fast tier (Haiku, Gemini 3.6 Flash) **always followed by a frontier review** |
+| **Pre-specified mechanical execution** — "just do exactly this" | fast tier (Haiku, Gemini 4 Hydrogen) **always followed by a frontier review** |
 | Anything shipping | never graded only by the model that built it |
 
 **The spec'd-task pattern** (the user's own, make it routine): when the user has
@@ -48,7 +48,7 @@ Availability check (only when in doubt): `agy models` / `codex login status` err
 | The work is… | Route |
 |---|---|
 | Reading, exploring, mechanical edits, docs | Claude alone. No metered tokens. |
-| A normal feature/fix, done properly | Claude builds → ONE metered leg reviews the diff (default Gemini Flash; codex `adversarial-review` if the change is risky). This is mode B — the default. |
+| A normal feature/fix, done properly | Claude builds → ONE metered leg reviews the diff (default Gemini Hydrogen; codex `adversarial-review` if the change is risky). This is mode B — the default. |
 | A judgement call, architecture choice, "get this right" | /opinion (side-by-side, no merge) or, for the highest stakes only, /fusion (3x cost). |
 | "Is it actually done?" / acceptance matters | /auto-validate — blind validator (prefer the gemini agent) writes the gate BEFORE the build. |
 | A whole plain-language request to run end-to-end | /adw — router picks workflow + roster, phases run as agents, deterministic gates decide. |
@@ -73,9 +73,9 @@ later got overturned. Consult it when a routing choice is non-obvious, and cite
 what it says. Rows flagged `[thin evidence]` have too few observations to route
 on; say so rather than inventing a preference.
 
-Measured so far (2026-08-10): Gemini 3.1 Pro averages **128s** per call versus
-**9.4s** for 3.6 Flash — Flash is the right default for fast dedicated work and
-Pro is worth the wait only for deep critique. codex has completed 15/15
+Measured 2026-08-10, before Google retired Flash: Gemini 3.1 Pro averaged **128s** per call versus
+**9.4s** for 3.6 Flash — a fast model is the right default for dedicated work and
+the top model is worth the wait only for deep critique. Hydrogen now takes Flash's place. codex has completed 15/15
 sessions cleanly. Every claim in this paragraph came from the advisor, and it
 should be re-run rather than trusted as it ages.
 
@@ -87,7 +87,7 @@ should be re-run rather than trusted as it ages.
 | Bulk work on a metered leg | Burns quota that buys nothing (the observed failure) | Claude does bulk; metered legs get review-sized prompts |
 | Fusion as the default for normal work | 3x cost, and three models rarely beat one at the same coding task | Fusion is for judgement calls the user flagged as high-stakes |
 | Builder grading its own work | Self-review misses what a different model family catches | Cross-model review: builder on one leg, reviewer on another |
-| Skipping the second leg to "save tokens" on a shipping deliverable | One Flash review costs ~nothing and catches real bugs | Mode B is the default, not an upgrade |
+| Skipping the second leg to "save tokens" on a shipping deliverable | One Hydrogen review costs ~nothing and catches real bugs | Mode B is the default, not an upgrade |
 | Blocking because a leg is down | Availability ≠ permission to stall | Proceed with remaining legs, note the gap |
 | Invisible progress on long runs | User can't see till-done momentum | TaskCreate per phase, update statuses live |
 

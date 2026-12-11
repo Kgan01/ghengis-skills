@@ -61,7 +61,8 @@ From this skill's directory to the user's global `~/.claude/`:
 
 | Source | Destination |
 |---|---|
-| `scripts/agy-call.ps1` | `~/.claude/scripts/agy-call.ps1` — the Gemini wrapper (Flash default, JSONL usage log, file relay for long/quoted prompts) |
+| `scripts/agy-call.ps1` | `~/.claude/scripts/agy-call.ps1` — the agy wrapper (Gemini 4 Hydrogen by default; also agy's Claude Opus/Sonnet 5.5; JSONL usage log, file relay for long/quoted prompts) |
+| `assets/gemini-models.json` | `~/.claude/tri-model/gemini-models.json` — the one alias table: `hydrogen`/`carbon`/`neon` and `opus`/`sonnet` (+ efforts) to exact agy model ids |
 | `scripts/agy_pty_auth.py` | run from anywhere — the OAuth driver used in step 4 (needs `pip install pywinpty`) |
 | `scripts/dashboard.py` | `~/.claude/tri-model/dashboard.py` — live ops console on :8321 (`python ~/.claude/tri-model/dashboard.py`) |
 | `scripts/model_advisor.py` | `~/.claude/tri-model/model_advisor.py` — routing scorecard (`--days 7`, `--json`) |
@@ -82,7 +83,7 @@ syntax (ternary `? :`, `??`) into it. It discovers the skill directory by scanni
 that folder is named after however the plugin was added (`Kgan01` from the GitHub owner,
 `ghengis-skills-marketplace` via reload-ghengis) — never hardcode either name.
 
-Check the wrapper's model shorthand map against `agy models` after auth (step 4) — ids drift as Google ships new versions; update the `switch` block if `flash`/`pro` no longer resolve.
+Check `~/.claude/tri-model/gemini-models.json` against `agy models` after auth (step 4): ids drift as Google ships new versions. An alias whose id agy no longer offers stops the call with an error and the live list; edit the table, never the wrapper. agy also offers Claude Opus and Sonnet 5.5 on the Google plan's usage; ADW runs its `claude-cli/opus` and `claude-cli/sonnet` seats there first.
 
 ### 4. Auth agy — the hard part
 
