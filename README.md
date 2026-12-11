@@ -10,9 +10,9 @@
                      S K I L L S
 ```
 
-[![Skills](https://img.shields.io/badge/skills-88-blue?style=for-the-badge)](./plugins/ghengis-skills/skills/)
-[![Evals](https://img.shields.io/badge/evals-77-green?style=for-the-badge)](./plugins/ghengis-skills/evals/)
-[![Version](https://img.shields.io/badge/version-1.33.1-lightgrey?style=for-the-badge)](#changelog)
+[![Skills](https://img.shields.io/badge/skills-89-blue?style=for-the-badge)](./plugins/ghengis-skills/skills/)
+[![Evals](https://img.shields.io/badge/evals-78-green?style=for-the-badge)](./plugins/ghengis-skills/evals/)
+[![Version](https://img.shields.io/badge/version-1.35.0-lightgrey?style=for-the-badge)](#changelog)
 [![Claude Code](https://img.shields.io/badge/Claude_Code-plugin-orange?style=for-the-badge)](https://code.claude.com)
 [![License](https://img.shields.io/badge/license-MIT-purple?style=for-the-badge)](#license)
 
@@ -20,7 +20,7 @@
 
 </div>
 
-81 skills for Claude Code: supervised build / debug / ship chains, a **tri-model harness** that puts Gemini and GPT to work alongside Claude (`/adw`, `/opinion`, `/fusion`, `/auto-validate`, `/gauntlet`), agent-reliability guards, and domain expertise across 20+ fields. Skills load on demand. Unlike MCP servers that add tool schemas to every message, a skill costs nothing until a task matches its trigger, and an autoloader makes sure the right one fires.
+89 skills for Claude Code: supervised build / debug / ship chains, a **tri-model harness** that puts Gemini and GPT to work alongside Claude (`/adw`, `/opinion`, `/fusion`, `/auto-validate`, `/gauntlet`), agent-reliability guards, and domain expertise across 20+ fields. Skills load on demand. Unlike MCP servers that add tool schemas to every message, a skill costs nothing until a task matches its trigger, and an autoloader makes sure the right one fires.
 
 ---
 
@@ -54,7 +54,7 @@ In Claude Code, run these four commands one at a time. Each block is one line yo
 
 **5. Fully restart Claude Code.** Use `/exit` or Ctrl+C, then run `claude` again. `/reload-plugins` is not enough: the statusline config and newly added skills are only picked up at startup.
 
-All 81 skills are then available in every session (CLI, desktop, and mobile). Claude loads them automatically when a task matches.
+All 89 skills are then available in every session (CLI, desktop, and mobile). Claude loads them automatically when a task matches.
 
 ### Optional: the tri-model rig
 
@@ -480,7 +480,7 @@ Sample `cognition.jsonl` entry:
 
 ## Skills
 
-All 88, grouped by what they do. Most fire automatically from their trigger descriptions. The rest you run explicitly as `/ghengis-skills:<name>`.
+All 89, grouped by what they do. Most fire automatically from their trigger descriptions. The rest you run explicitly as `/ghengis-skills:<name>`.
 
 ### Tri-Model Harness (2)
 
@@ -564,12 +564,13 @@ All 88, grouped by what they do. Most fire automatically from their trigger desc
 | **figure-it-out** | Designs an auditable playbook when no existing one fits: large migrations, unattended work. | *"migrate everything, I'm stepping away"*. |
 | **show-me-your-work** | Decision trail as a TSV log (what, why, evidence, result); bash + stdlib-Python loggers. | *"keep a decision trail"*. |
 
-### Research (3)
+### Research (4)
 
 | Skill | What It Does | How to Use |
 |-------|-------------|-----------|
 | **deep-research** | 7-phase iterative method (Clarify, Draft, Gap Analysis, Targeted Research, Refine, Red Team, Converge) with confidence levels. | *"deep dive into X"*, *"red-team this"*. |
 | **general-research** | One-pass rigorous research: CRAAP source evaluation, structured findings with confidence levels. | *"research X"*. |
+| **seed-scout** | Finds the SBIR/STTR-funded companies closest to a startup idea in public award data (NSF API + SBIR.gov export), checks which ones paid off, places the idea against them, and drafts the NSF Project Pitch with placeholders instead of invented facts. Script: `seed_data.py`. | *"find SBIR awards like my idea"*, *"America's Seed Fund"*. |
 | **paper-to-code** | Research paper / technical doc → shipping code: strategic reading, contribution mapping, spec deltas, and "what NOT to adopt". | Auto-fires on arxiv URLs and *"apply this paper"*. |
 
 ### Security & Code Analysis (3)
@@ -678,7 +679,7 @@ The plugin ships 7 subagents with isolated context (`plugins/ghengis-skills/agen
 
 ## Evals
 
-77 skills have evaluation cases in `plugins/ghengis-skills/evals/`: scenarios with specific assertions that check whether a skill produces methodology-driven output rather than a generic response. The 11 without evals are mostly installers and infrastructure (`setup`, `install-statusline`, `reload-ghengis`, `using-ghengis-skills`, `tri-model-setup`, `notebooklm-pack-setup`, `agent-monitor`, `time-perception`) plus `cad`, `evolving-cognition`, and `paper-to-code`.
+78 skills have evaluation cases in `plugins/ghengis-skills/evals/`: scenarios with specific assertions that check whether a skill produces methodology-driven output rather than a generic response. The 11 without evals are mostly installers and infrastructure (`setup`, `install-statusline`, `reload-ghengis`, `using-ghengis-skills`, `tri-model-setup`, `notebooklm-pack-setup`, `agent-monitor`, `time-perception`) plus `cad`, `evolving-cognition`, and `paper-to-code`.
 
 ```
 evals/{skill-name}.eval.md
@@ -711,6 +712,10 @@ MIT
 ## Changelog
 
 Newest first.
+
+### v1.35.0 (2026-12-11)
+
+- **`seed-scout` (new skill).** For a startup idea and US government seed money (SBIR/STTR, NSF's America's Seed Fund): pulls funded awards from the NSF Award Search API and an SBIR.gov export, ranks the closest companies, follows each one forward (Phase II, money raised, acquired, still selling, gone) with a source and date per outcome, places the idea against the ones that paid off, and drafts the four NSF Project Pitch sections within their character limits. Facts about the person's company come only from them; anything else stays a bracketed placeholder. Draft only: it never signs in to or submits on an agency site. `seed_data.py` (stdlib only: `nsf`, `sbir`, `rank`); 4 tests run offline. Idea from a short video demo of a single prompt; nothing copied. Autoloader routes to it. 1 eval file.
 
 ### v1.34.1 (2026-12-05)
 

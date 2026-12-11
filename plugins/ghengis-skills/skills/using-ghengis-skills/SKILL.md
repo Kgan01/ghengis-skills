@@ -104,6 +104,7 @@ Use the listed skill when the situation clearly matches and the task is big enou
 | Subagent reports DONE / completes | `ghengis-skills:completion-enforcer` (verify it actually finished) |
 | User asks for research that needs depth/iteration | `ghengis-skills:deep-research` |
 | User asks for quick lookup | `ghengis-skills:general-research` |
+| Startup idea + SBIR/STTR, NSF "America's Seed Fund" or other government seed grants | `ghengis-skills:seed-scout` (draft only; never submits) |
 | Working with FastAPI code | `ghengis-skills:fastapi` |
 | Working with React/Next.js code | `ghengis-skills:react-nextjs` |
 | Working with Flutter/Dart code | `ghengis-skills:flutter-dart` |
