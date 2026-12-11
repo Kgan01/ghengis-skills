@@ -10,7 +10,7 @@
                      S K I L L S
 ```
 
-[![Skills](https://img.shields.io/badge/skills-88-blue?style=for-the-badge)](./plugins/ghengis-skills/skills/)
+[![Skills](https://img.shields.io/badge/skills-61-blue?style=for-the-badge)](./plugins/ghengis-skills/skills/)
 [![Evals](https://img.shields.io/badge/evals-77-green?style=for-the-badge)](./plugins/ghengis-skills/evals/)
 [![Version](https://img.shields.io/badge/version-1.33.1-lightgrey?style=for-the-badge)](#changelog)
 [![Claude Code](https://img.shields.io/badge/Claude_Code-plugin-orange?style=for-the-badge)](https://code.claude.com)
@@ -20,7 +20,7 @@
 
 </div>
 
-81 skills for Claude Code: supervised build / debug / ship chains, a **tri-model harness** that puts Gemini and GPT to work alongside Claude (`/adw`, `/opinion`, `/fusion`, `/auto-validate`, `/gauntlet`), agent-reliability guards, and domain expertise across 20+ fields. Skills load on demand. Unlike MCP servers that add tool schemas to every message, a skill costs nothing until a task matches its trigger, and an autoloader makes sure the right one fires.
+61 skills for Claude Code: supervised build / debug / ship chains, a **tri-model harness** that puts Gemini and GPT to work alongside Claude (`/adw`, `/opinion`, `/fusion`, `/auto-validate`, `/gauntlet`), agent-reliability guards, and domain expertise across 20+ fields. Skills load on demand. Unlike MCP servers that add tool schemas to every message, a skill costs nothing until a task matches its trigger, and an autoloader makes sure the right one fires.
 
 ---
 
@@ -54,7 +54,7 @@ In Claude Code, run these four commands one at a time. Each block is one line yo
 
 **5. Fully restart Claude Code.** Use `/exit` or Ctrl+C, then run `claude` again. `/reload-plugins` is not enough: the statusline config and newly added skills are only picked up at startup.
 
-All 81 skills are then available in every session (CLI, desktop, and mobile). Claude loads them automatically when a task matches.
+All 61 skills are then available in every session (CLI, desktop, and mobile). Claude loads them automatically when a task matches.
 
 ### Optional: the tri-model rig
 
@@ -482,6 +482,8 @@ Sample `cognition.jsonl` entry:
 
 All 88, grouped by what they do. Most fire automatically from their trigger descriptions. The rest you run explicitly as `/ghengis-skills:<name>`.
 
+Retired skills live in the ghengis-archive plugin in this marketplace.
+
 ### Tri-Model Harness (2)
 
 | Skill | What It Does | How to Use |
@@ -503,13 +505,10 @@ All 88, grouped by what they do. Most fire automatically from their trigger desc
 
 | Skill | What It Does | How to Use |
 |-------|-------------|-----------|
-| **oort-cascade** | Multi-agent orchestration: splits complex tasks into roles (researcher, builder, validator), wires them into dependency DAGs, runs parallel waves, and loops revisions until quality passes. | Auto-fires on complex multi-step requests. Force: *"run a cascade"*. |
 | **meta-prompting** | 22 role templates that generate tailored subagent instructions (context injection, deliverable specs, execution boundaries) instead of forwarding raw requests. | Auto-fires when dispatching subagents. Used by the `agent-dispatch` chain. |
 | **agent-teams** | Parallel agents with different creative perspectives (Minimalist, Bold, Technical, Playful, Elegant), with the strongest elements combined into one result. | *"give me 3 different takes on X"*, *"parallel perspectives"*. |
-| **agent-monitor** | Real-time subagent dashboard and terminal status line, tracking spawns, completions, permissions, and history. | Always on once installed. Browser dashboard at `http://localhost:7685` when 2+ agents run. |
 | **pql-validation** | Prompt Quality Layer: 35 anti-pattern checks across task, context, format, scope, reasoning, and agentic categories. | *"check this prompt"*. Wired into `agent-dispatch` (0.5 + autofix) and `skill-port` (0.7). |
 | **blueprint-compilation** | Spots repeated multi-step workflows and compiles them into reusable pipelines (trace recording → pattern detection → progressive compilation). | *"I keep doing the same thing, let's automate it"*. |
-| **constitutional-ai** | 9 safety rules across Safety, Cost, Privacy, Transparency, and Autonomy. Pre/post execution checks block irreversible actions, PII exposure, and scope creep. | Always-on guardrail. |
 | **project-scaffold** | Generates a 4-layer self-documenting project structure: MEMORY.md, CONTEXT.md, per-workspace guidance, an `AGENTS.md` entry file every model reads (CLAUDE.md points to it), a `.claude/` directory, and for projects with code a code map plus live map page (`code-map`) that agents and you share. | *"scaffold this project"*, or `/ghengis-skills:project-scaffold`. |
 
 ### Agent Reliability (4)
@@ -519,7 +518,6 @@ All 88, grouped by what they do. Most fire automatically from their trigger desc
 | **completion-enforcer** | 70+ signal phrases catch "done" claims that still contain placeholders, TODOs, or unfinished work. Zero cost, instant. | Auto-fires after any "done" / "fixed" claim. Used in the `task-complete` and `agent-dispatch` chains. |
 | **hallucination-detector** | Signal-based detection of fabricated URLs, unsourced statistics, fake citations, and impossible future claims, with no LLM verification call. | *"fact-check this"*. Used in the `task-complete` chain. |
 | **context-health** | Tracks context usage and task drift, with three recovery strategies (truncate, checkpoint-restart, re-anchor). | *"are we still on track?"* in long sessions. |
-| **execution-harness** | Multi-session execution: 3–15 checkpointed tasks, structured state files, pause/resume, and human review gates. | *"this is a multi-session project"*. |
 
 ### Agent Learning & Adaptation (8)
 
@@ -528,7 +526,6 @@ All 88, grouped by what they do. Most fire automatically from their trigger desc
 | **skill-chain-supervisor** | Runs ghengis-skills as supervised chains over a shared JSON scratchpad: 7 built-in chains, nesting, per-stage `on_error`, and cognition emit + UCB1 retrieval. | *"run feature-build on X"*, *"bug-hunt this"*, *"ship this branch"*. See [Common Workflows](#common-workflows). |
 | **evolving-cognition** | Pattern for agents that learn from measurable outcomes: fitness signals, cognition store schema, Analyzer prompts, UCB1 retrieval, poison mitigations, and audit loops. | *"learn from outcomes"*, *"agents getting smarter over time"*. |
 | **auto-project-sync** | After a major work batch, refreshes the code map and its live map page, then code-graph data in MEMORY/CONTEXT/skill memory, appends dated TODO/CHANGELOG/lessons entries, mines cross-project habits, and promotes reusable permissions to global settings. | Auto after big batches, or `/ghengis-skills:sync`. |
-| **goal-tracking** | Detects goals from conversation, keeps a parent-child hierarchy, tracks state transitions, and flags stale goals. | *"what was I working on?"* |
 | **agent-identity** | Builds an evolving model of your preferences and working style through an observe → extract → synthesize loop. | Always observing. *"remember this preference"*. |
 | **skill-memory** | Plain-markdown domain knowledge from past tasks. Searchable with grep, no vector DB, consolidates itself as it grows. | *"remember this for next time"*. |
 | **audit-ledger** | Hash-chained (SHA-256) append-only audit trail of what agents did and why, queryable by time/agent/goal. | Used in the `finish-line` chain. *"audit log for today"*. |
@@ -570,15 +567,11 @@ All 88, grouped by what they do. Most fire automatically from their trigger desc
 |-------|-------------|-----------|
 | **deep-research** | 7-phase iterative method (Clarify, Draft, Gap Analysis, Targeted Research, Refine, Red Team, Converge) with confidence levels. | *"deep dive into X"*, *"red-team this"*. |
 | **general-research** | One-pass rigorous research: CRAAP source evaluation, structured findings with confidence levels. | *"research X"*. |
-| **paper-to-code** | Research paper / technical doc → shipping code: strategic reading, contribution mapping, spec deltas, and "what NOT to adopt". | Auto-fires on arxiv URLs and *"apply this paper"*. |
 
 ### Security & Code Analysis (3)
 
 | Skill | What It Does | How to Use |
 |-------|-------------|-----------|
-| **security-testing** | OWASP Top 10, CVSS scoring, recon methodology, secure coding patterns, hardening checklists, for defensive and authorized testing. | *"security review of this"*, *"OWASP audit"*. |
-| **code-intelligence** | 6-layer architectural classification, AST analysis, import graphs, circular dependency detection, structural search. | *"map the architecture"*, *"trace dependencies"*. |
-| **treefile-organizer** | Reorganizes a project tree based on its real import graph. Analyzer + planner scripts produce a plan that is adversarially validated before any move. Python + TypeScript. | *"reorganize this project"*. Refuses on a dirty git tree and never moves files without an explicit "yes proceed". |
 
 ### Code Maps & Visual Output (7)
 
@@ -598,8 +591,6 @@ Custom versions of seven tools, built around one idea: agents and you share one 
 
 | Skill | What It Does | How to Use |
 |-------|-------------|-----------|
-| **output-formatting** | 8 destination formatters (chat, email, Slack, TTS, PDF, CSV, JSON, markdown) plus document ingestion and chunking. | *"format this for Slack"*, *"export as CSV"*. |
-| **proactive-rituals** | Morning briefings, end-of-day summaries, weekly reviews, and custom rituals mapped to native cron scheduling. | *"set up a morning briefing"*. Pair with `/schedule`. |
 | **remote-access-setup** | Sets up Tailscale (private network) on every device, Sunshine on the computer to control, and Moonlight on the devices you control from — Windows, macOS, Linux, phones. Covers the traps that break unattended hosts (no monitor, autologin, sleep/WoL, RDP conflict, Tailscale key expiry), never forwards router ports, never handles the person's passwords. Ships a client-facing explainer PDF written in ASD-STE100 style (`explainer/`). | *"set up remote access"*, *"let me use my desktop from my laptop"*, *"install Tailscale and Moonlight"*. |
 
 ### Domain Expertise (21)
@@ -609,33 +600,16 @@ Custom versions of seven tools, built around one idea: agents and you share one 
 | **asd-ste100** | Writes and rewrites docs, runbooks, WARNING text, error messages, and agent prompts in ASD-STE100 Simplified Technical English. Three modes (Docs / Strict / Certified), meaning-fidelity gate (no nearest-word swaps, hedges keep their strength, nothing invented), do-not-touch zones for code and identifiers, a project glossary, and the STEMG AI white paper's guardrails (human accountable, disclose AI assistance, never claim compliance). Ships a stdlib linter. Best-of merge of two MIT skills (danyuchn, nuelcyoung). | *"rewrite this runbook in STE"*, *"make this unambiguous"*, *"check STE compliance"*. |
 | **notebooklm-pack** | Turns a concept from your own project into an upload-ready NotebookLM source pack: self-contained primers, a case study with every caveat kept, glossary, and a manifest of ready-to-paste prompts. Optional push script drives a consumer account through the unofficial `notebooklm-py` CLI. | *"make me a notebook pack"*, *"I want to actually learn X we built"*. |
 | **storyscope** | Makes papers, essays, blogs, and speeches read as human-written by fixing *structural* decisions (openings, delayed disclosure, closers, ambivalence, named sources, verbatim quotes), based on StoryScope (COLM 2026). Never invents material. | *"make this sound human"*, *"StoryScope this"*. Run before `humanizer`. |
-| **content-writing** | Blog posts, docs, and marketing copy: structure, SEO basics, audience targeting, editorial checklists. | *"write a blog post on X"*. |
-| **report-writing** | Executive summaries, data presentation, confidence levels, source citation. | *"write a report on X"*. |
-| **data-analysis** | Statistical method, pandas workflows, correlation vs causation, visualization choice, small-sample warnings. | *"analyze this data"*. |
 | **bookkeeping** | Double-entry accounting, chart of accounts, IRS categories, reconciliation, month-end close. | *"categorize these expenses"*. |
-| **crm-patterns** | Client lifecycle, pipeline management, communication logs, relationship health scoring, follow-ups. | *"track this client"*. |
-| **task-tracking** | GTD, Eisenhower matrix, sprint planning, decomposition, blocked-task handling. | *"prioritize this list"*. |
-| **scheduling** | Time blocking, priority-based allocation, conflict resolution, calendar optimization. | *"schedule my week"*. |
 | **learning-paths** | Bloom's taxonomy, prerequisite mapping, curriculum design, spaced repetition. | *"design a learning path for X"*. |
 | **tutoring** | Socratic method, level assessment, scaled worked examples, misconception correction. | *"walk me through X"*. |
 | **time-perception** | Time awareness for Claude: tracks elapsed time between messages, task durations, project switching, and activity patterns via hooks. | Always on once installed. |
-| **shopping** | Product comparison frameworks, per-unit pricing, deal validation. | *"is this a good deal"*. |
-| **file-organization** | 18 manifest types, placement suggestions, naming conventions, duplicate detection, audit trails. | *"organize these files"*. For import-graph restructuring, use `treefile-organizer`. |
-| **mcp-patterns** | MCP server config, the meta-tool pattern for context reduction, Context7 two-step lookup. | *"set up an MCP server"*. |
 | **devops** | Solo-dev deployment: Docker multi-stage, GitHub Actions, SSL, environments, rollback. | *"set up CI/CD"*. |
-| **cad** | Parametric CAD from a description: brackets, enclosures, robot frames, panels. build123d code → STEP/STL/3MF/DXF + topology sidecar, verified by a geometry inspector. Needs the JARVIS pipeline + `build123d`. | *"design a bracket for X"*, requests for `.step` / `.stl`. |
-| **3d-modeling** | STL mesh quality, supports, print orientation, tolerances, prompting for 3D generation. | *"prepare this STL for printing"*. |
-| **music-curation** | Genre classification, BPM matching, mood mapping, playlist arc design. | *"make a playlist for X"*. |
-| **home-lighting** | Color temperature, circadian automation, room profiles, scenes, Philips Hue API. | *"circadian scenes for sleep"*. |
 
 ### Framework Skills (4)
 
 | Skill | What It Does | How to Use |
 |-------|-------------|-----------|
-| **react-nextjs** | Next.js 15 App Router, server/client boundaries, dynamic imports, Zustand, CSS-variable theming. | Auto-fires on Next.js / React work. |
-| **fastapi** | Async-first patterns, Pydantic v2, dependency injection, WebSocket auth-before-accept, blocking-code handling. | Auto-fires on FastAPI routes. |
-| **flutter-dart** | Widget composition, state management, platform channels, navigation, theming. | Auto-fires on `.dart` edits. |
-| **esp32** | PlatformIO, I2S audio, PSRAM, FreeRTOS task pinning, WiFi/BLE, state machines. | Auto-fires on ESP32 firmware work. |
 
 ---
 
@@ -678,7 +652,7 @@ The plugin ships 7 subagents with isolated context (`plugins/ghengis-skills/agen
 
 ## Evals
 
-77 skills have evaluation cases in `plugins/ghengis-skills/evals/`: scenarios with specific assertions that check whether a skill produces methodology-driven output rather than a generic response. The 11 without evals are mostly installers and infrastructure (`setup`, `install-statusline`, `reload-ghengis`, `using-ghengis-skills`, `tri-model-setup`, `notebooklm-pack-setup`, `agent-monitor`, `time-perception`) plus `cad`, `evolving-cognition`, and `paper-to-code`.
+52 skills have evaluation cases in `plugins/ghengis-skills/evals/`: scenarios with specific assertions that check whether a skill produces methodology-driven output rather than a generic response. The 9 without evals are mostly installers and infrastructure (`setup`, `install-statusline`, `reload-ghengis`, `using-ghengis-skills`, `tri-model-setup`, `notebooklm-pack-setup`, `time-perception`, `system-scaffold`) plus `evolving-cognition`. Retired skills keep their evals in the ghengis-archive plugin.
 
 ```
 evals/{skill-name}.eval.md
