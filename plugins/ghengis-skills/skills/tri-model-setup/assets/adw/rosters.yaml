@@ -13,6 +13,7 @@
 #                     google/hydrogen  fastest       (hydrogen-low|medium|high|xhigh; bare = medium)
 #                   agy also offers Orchestrator models: google/orchestrator (Carbon),
 #                   google/orchestrator-neon, google/orchestrator-argon.
+#                   Builder seats use google/carbon (owner, 12-11: best for coding; Ultra limits).
 #                   There is no `flash` (Google retired it). Exact ids live in
 #                   ~/.claude/tri-model/gemini-models.json; a name agy no longer
 #                   offers stops the call with an error, it never substitutes.
@@ -36,12 +37,12 @@ rosters:
     builder:  { model: "openai-codex/gpt-6-astra" }
     reviewer: { model: "claude-cli/opus" }
 
-  # Pre-specified mechanical work: the task is already decided, a fast model
+  # Pre-specified mechanical work: the task is already decided, Gemini Carbon
   # types it, and a frontier reviewer verifies correctness. The user's pattern:
   # "just go do it as I said, then have Opus review it."
   specd:
     planner:  { model: "claude-cli/haiku" }
-    builder:  { model: "google/hydrogen" }
+    builder:  { model: "google/carbon" }
     reviewer: { model: "claude-cli/opus" }
 
   # Max quality — critical or gnarly work. Fable plans (best model there is),
@@ -62,13 +63,13 @@ rosters:
   # Default — frontier ends, workhorse middle. Saves Claude/Max quota.
   balanced:
     planner:  { model: "openai-codex/gpt-6-astra", thinking: high }
-    builder:  { model: "google/hydrogen" }
+    builder:  { model: "google/carbon" }
     reviewer: { model: "claude-cli/sonnet" }
 
   # Cheap — chores, docs, mechanical edits. No Claude quota burned at all.
   budget:
     planner:  { model: "google/neon" }
-    builder:  { model: "google/hydrogen" }
+    builder:  { model: "google/carbon" }
     # All-Gemini so the cheap tier has no cross-provider dependency
     # (Codex quota exhaustion would otherwise strand it at review).
     reviewer: { model: "google/hydrogen-low" }
@@ -78,7 +79,7 @@ rosters:
   pingpong:
     planner_a: { model: "claude-cli/fable" }
     planner_b: { model: "openai-codex/gpt-6-astra", thinking: high }
-    builder:   { model: "google/hydrogen" }
+    builder:   { model: "google/carbon" }
     reviewer:  { model: "claude-cli/sonnet" }
 
   # $0 + private — DGX Spark via the ollama-ext extension (auto-registered
