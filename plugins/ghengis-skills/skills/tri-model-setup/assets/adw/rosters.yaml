@@ -6,11 +6,13 @@
 #                   claude-cli/sonnet run on agy's Claude 5.5 first (Google plan
 #                   usage), natively when agy's Claude cannot run.
 #   openai-codex/*  `codex exec` on the ChatGPT Pro subscription
-#   google/*        `agy` (Antigravity) on the AI Pro subscription. Three separate
-#                   Gemini 4 models — pick one per seat:
-#                     google/neon      best          (neon-low|medium|high|xhigh; bare = high)
-#                     google/carbon    middle        (carbon-low|medium|high;     bare = medium)
+#   google/*        `agy` (Antigravity) on a Google AI Pro or Ultra subscription. Three
+#                   separate Gemini 4 models — pick one per seat:
+#                     google/carbon    best for coding and hard problems (carbon-low|medium|high; bare = medium)
+#                     google/neon      (neon-low|medium|high|xhigh; bare = high)
 #                     google/hydrogen  fastest       (hydrogen-low|medium|high|xhigh; bare = medium)
+#                   agy also offers Orchestrator models: google/orchestrator (Carbon),
+#                   google/orchestrator-neon, google/orchestrator-argon.
 #                   There is no `flash` (Google retired it). Exact ids live in
 #                   ~/.claude/tri-model/gemini-models.json; a name agy no longer
 #                   offers stops the call with an error, it never substitutes.

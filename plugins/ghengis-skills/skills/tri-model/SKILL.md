@@ -14,7 +14,7 @@ Baseline failure this skill exists to prevent (observed in production, 2026-08):
 | Leg | Metering | Role |
 |---|---|---|
 | **Claude** (this session + Agent tool) | unmetered (Max $200) | most of the work, at the TOP tier — Opus/Fable for thinking and review |
-| **Gemini** (`gemini` agent → `agy`) | AI Pro sub | Hydrogen for fast dedicated tasks; Neon for cross-family critique. agy also runs Claude Opus/Sonnet 5.5 on the Google plan's usage |
+| **Gemini** (`gemini` agent → `agy`) | Google AI Pro/Ultra | Hydrogen for fast dedicated tasks; Carbon for coding, hard problems and cross-family critique. agy also runs Claude Opus/Sonnet 5.5 on the Google plan's usage |
 | **GPT** (`codex` CLI + plugin) | ChatGPT Pro 5x | real building work + adversarial review — this plan sits idle otherwise |
 
 ## Quality First
@@ -26,7 +26,7 @@ that is *already fully specified*.
 
 | Work | Model tier |
 |---|---|
-| Thinking, design, review, judgement, anything ambiguous | frontier — Opus 5.5 / Fable / gpt-6-astra / Gemini 4 Neon |
+| Thinking, design, review, judgement, anything ambiguous | frontier — Opus 5.5 / Fable / gpt-6-astra / Gemini 4 Carbon |
 | Bulk building where the approach is decided | Sonnet, or codex (its plan is otherwise idle) |
 | **Pre-specified mechanical execution** — "just do exactly this" | fast tier (Haiku, Gemini 4 Hydrogen) **always followed by a frontier review** |
 | Anything shipping | never graded only by the model that built it |

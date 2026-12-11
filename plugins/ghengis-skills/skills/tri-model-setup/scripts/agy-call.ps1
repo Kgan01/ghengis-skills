@@ -31,7 +31,8 @@ if (-not $Prompt) { Write-Error "No prompt given (-Prompt or -PromptFile)"; exit
 # Model aliases come from ONE table: ~/.claude/tri-model/gemini-models.json
 # (alias -> exact agy model id). Change which model an alias means THERE.
 # Each family has its own aliases: neon, carbon, hydrogen (+ -low/-medium/-high,
-# -xhigh where offered). pro = neon. agy's Claude: opus, sonnet (+ -low/-medium/-high;
+# -xhigh where offered). pro = neon. Orchestrator models: orchestrator (= Carbon),
+# orchestrator-neon, orchestrator-argon. agy's Claude: opus, sonnet (+ -low/-medium/-high;
 # bare = high). There is NO flash alias: Google retired
 # Flash and no model stands in for it - the caller names the model it wants.
 # A full model id passes through as given. Either way the id is checked against
@@ -60,7 +61,7 @@ function Resolve-GeminiAlias([string]$alias) {
         $hit = $table.PSObject.Properties[$alias]
         if ($hit) { $id = $hit.Value }
     }
-    if ($id -match '^(neon|carbon|hydrogen|pro|flash|opus|sonnet)(-|$)') {
+    if ($id -match '^(neon|carbon|hydrogen|pro|flash|opus|sonnet|orchestrator)(-|$)') {
         Write-Error "Alias '$alias' is not in $tablePath. Add it there."; exit 2
     }
     $live = @(Get-AgyModelIds)
